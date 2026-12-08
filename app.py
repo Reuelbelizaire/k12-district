@@ -670,10 +670,13 @@ elif active_tab == "Math vs. ELA Subject Splits":
         unsafe_allow_html=True,
     )
 
-    st.info(
-        "📌 **Ready for `queries_subjects.sql`:** Once Cyncier finalizes her subject-split SQL queries, "
-        "we can drop her exact SQL query into this tab. Below is a live comparison of Math vs. ELA proficiency from your current filter:"
-    )
+    # Read Cyncier's SQL queries from queries_subjects.sql (separated by ';')
+    raw_sql = Path("queries_subjects.sql").read_text(encoding="utf-8")
+    sql_statements = [q.strip() for q in raw_sql.split(";") if q.strip()]
+
+    # Run the specific query from queries_subjects.sql (e.g., index -1 for the bottom query in your screenshot)
+    subject_rank_df = run_query(sql_statements[-1])
+    st.dataframe(subject_rank_df, use_container_width=True, hide_index=True)
 
     subj_df = df.dropna(subset=["math_proficiency", "ela_proficiency"])
     if not subj_df.empty:

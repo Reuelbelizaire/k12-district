@@ -10,6 +10,7 @@ __pycache__/
 *.pyc
 
 # Environment & secrets
+.venv/
 .school/
 .env
 __pycache__/

@@ -1,0 +1,4579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-12 3D Spatial Education Observatory</title>
+  <meta name="theme-color" content="#030712" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect rx='14' width='64' height='64' fill='%23030712'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%2338bdf8' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23818cf8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-void: #030712;
+      --glass-bg: rgba(10, 18, 34, 0.76);
+      --glass-bg-strong: rgba(7, 13, 27, 0.92);
+      --glass-border: rgba(125, 211, 252, 0.20);
+      --glass-border-strong: rgba(56, 189, 248, 0.55);
+      --cyan: #38bdf8;
+      --cyan-bright: #22d3ee;
+      --indigo: #818cf8;
+      --coral: #f43f5e;
+      --pink: #f472b6;
+      --gold: #facc15;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --q1: #22d3ee;
+      --q2: #818cf8;
+      --q3: #f472b6;
+      --q4: #f43f5e;
+      --shadow-deep: 0 26px 70px rgba(0, 0, 0, 0.58);
+      --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 50% 38%, #0b1730 0%, #050b18 46%, var(--bg-void) 78%);
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: -20%;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.10), transparent 38%),
+        radial-gradient(circle at 85% 72%, rgba(244, 63, 94, 0.08), transparent 40%),
+        radial-gradient(circle at 50% 95%, rgba(129, 140, 248, 0.08), transparent 42%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #canvas-container { position: fixed; inset: 0; z-index: 1; }
+    #canvas-container canvas { display: block; outline: none; }
+
+    #vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, transparent 52%, rgba(2, 6, 23, 0.55) 100%);
+    }
+
+    .glass {
+      background: linear-gradient(158deg, rgba(15, 23, 42, 0.86), rgba(7, 13, 27, 0.74));
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-deep), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Sidebar                                                             */
+    /* ------------------------------------------------------------------ */
+    .sidebar {
+      position: fixed;
+      z-index: 20;
+      top: 16px;
+      left: 16px;
+      bottom: 16px;
+      width: 316px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.3) transparent;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); border-radius: 999px; }
+
+    .brand-row { display: flex; align-items: flex-start; gap: 11px; }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: #04111f;
+      background: linear-gradient(135deg, var(--cyan-bright), var(--indigo));
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-title {
+      font-size: 1.03rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      background: linear-gradient(92deg, #e0f2fe 0%, var(--cyan) 48%, var(--indigo) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      margin-top: 3px;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .live-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    .db-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.04em;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .sync-time { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted); }
+
+    .control-group { display: flex; flex-direction: column; gap: 5px; }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .control-label .value {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0;
+      color: var(--cyan);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      background: rgba(2, 6, 23, 0.62);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+    }
+
+    .mode-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 5px;
+      border-radius: 9px;
+      font-family: var(--font-ui);
+      font-size: 0.69rem;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-btn:hover { color: var(--text-main); background: rgba(56, 189, 248, 0.08); }
+
+    .mode-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.26), rgba(129, 140, 248, 0.24));
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.42), 0 4px 16px rgba(56, 189, 248, 0.12);
+    }
+
+    .search-wrap { position: relative; }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    #district-search {
+      width: 100%;
+      padding: 11px 12px 11px 35px;
+      background: rgba(2, 6, 23, 0.62);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 11px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #district-search::placeholder { color: rgba(148, 163, 184, 0.72); }
+    #district-search:focus { border-color: var(--glass-border-strong); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.10); }
+
+    .search-results {
+      position: absolute;
+      z-index: 80;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 284px;
+      overflow-y: auto;
+      display: none;
+      background: rgba(7, 13, 27, 0.98);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      border-radius: 12px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .search-results.open { display: block; }
+
+    .search-item {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 9px 12px;
+      border: 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-ui);
+    }
+
+    .search-item:last-child { border-bottom: 0; }
+    .search-item:hover, .search-item.active { background: rgba(56, 189, 248, 0.13); }
+    .si-name { font-size: 0.79rem; font-weight: 600; }
+    .si-meta { font-family: var(--font-mono); font-size: 0.64rem; color: var(--text-muted); }
+
+    select {
+      width: 100%;
+      padding: 10px 11px;
+      background: rgba(2, 6, 23, 0.62);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 11px;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select:focus { border-color: var(--glass-border-strong); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+      height: 18px;
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: rgba(148, 163, 184, 0.65);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.75rem;
+      color: var(--text-main);
+      padding: 1px 0;
+    }
+
+    .switch { position: relative; display: inline-block; width: 40px; height: 22px; flex: 0 0 auto; }
+    .switch input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      z-index: 2;
+      cursor: pointer;
+    }
+    .switch .slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(148, 163, 184, 0.24);
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+    .switch .slider::before {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .switch input:checked + .slider { background: linear-gradient(90deg, var(--cyan), var(--indigo)); }
+    .switch input:checked + .slider::before { transform: translateX(18px); background: #fff; }
+    .switch input:focus-visible + .slider { box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25); }
+
+    .btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.76);
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      border-radius: 11px;
+      color: var(--text-main);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--glass-border-strong); background: rgba(30, 41, 59, 0.82); }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(129, 140, 248, 0.22));
+      border-color: rgba(56, 189, 248, 0.52);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(129, 140, 248, 0.32));
+      border-color: rgba(56, 189, 248, 0.85);
+    }
+
+    .btn-primary.tour-on {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.26), rgba(250, 204, 21, 0.16));
+      border-color: rgba(250, 204, 21, 0.60);
+      color: #fde68a;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(148, 163, 184, 0.14);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .btn-ghost:hover { color: var(--text-main); }
+
+    .legend {
+      margin-top: auto;
+      padding-top: 9px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .legend-row { display: flex; justify-content: space-between; gap: 10px; }
+    .legend-row strong { color: var(--text-main); font-weight: 600; }
+
+    .gradient-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--cyan-bright), var(--indigo) 52%, var(--coral));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+    }
+
+    .q-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+
+    .q-chip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--text-muted);
+    }
+
+    .q-dot { width: 7px; height: 7px; border-radius: 50%; box-shadow: 0 0 8px currentColor; }
+
+    .sidebar-foot {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      line-height: 1.6;
+      color: rgba(148, 163, 184, 0.62);
+      letter-spacing: 0.02em;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* KPI ribbon                                                          */
+    /* ------------------------------------------------------------------ */
+    .top-hud {
+      position: fixed;
+      z-index: 20;
+      top: 16px;
+      left: 348px;
+      right: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .kpi-card {
+      position: relative;
+      padding: 13px 16px 12px;
+      overflow: hidden;
+      pointer-events: auto;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover { transform: translateY(-2px); border-color: var(--glass-border-strong); }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent, var(--cyan));
+    }
+
+    .kpi-card.accent-cyan { --accent: linear-gradient(90deg, var(--cyan-bright), var(--cyan)); }
+    .kpi-card.accent-indigo { --accent: linear-gradient(90deg, var(--indigo), #a5b4fc); }
+    .kpi-card.accent-gold { --accent: linear-gradient(90deg, var(--gold), #fde68a); }
+    .kpi-card.accent-coral { --accent: linear-gradient(90deg, var(--coral), var(--pink)); }
+
+    .kpi-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 1.46rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--text-main);
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      margin-top: 3px;
+      font-size: 0.6rem;
+      color: rgba(148, 163, 184, 0.7);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* Tooltip / district card                                             */
+    /* ------------------------------------------------------------------ */
+    #tooltip {
+      position: fixed;
+      z-index: 70;
+      display: none;
+      min-width: 226px;
+      max-width: 330px;
+      padding: 12px 14px;
+      pointer-events: none;
+      font-size: 0.76rem;
+    }
+
+    #tooltip h4 {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--cyan);
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+      line-height: 1.25;
+    }
+
+    #tooltip h4 .tip-state {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      flex: 0 0 auto;
+    }
+
+    #tooltip .t-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    #tooltip .t-row span:last-child { color: var(--text-main); }
+    #tooltip .t-note { margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(148,163,184,.14); color: var(--gold); font-size: .64rem; }
+
+    #district-card {
+      position: fixed;
+      z-index: 30;
+      top: 118px;
+      right: 18px;
+      width: 334px;
+      padding: 16px;
+      opacity: 0;
+      transform: translateX(26px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #district-card.visible { opacity: 1; transform: none; pointer-events: auto; }
+
+    .dc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+    .state-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    #dc-name { margin-top: 9px; font-size: 1.02rem; line-height: 1.25; letter-spacing: -0.02em; }
+
+    .icon-btn {
+      flex: 0 0 auto;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.20);
+      background: rgba(2, 6, 23, 0.5);
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .icon-btn:hover { color: var(--text-main); border-color: var(--glass-border-strong); }
+
+    .dc-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: rgba(148, 163, 184, 0.12);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .dc-cell { padding: 8px 10px; background: rgba(7, 13, 27, 0.72); min-width: 0; }
+    .dc-cell .k { font-size: 0.58rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+    .dc-cell .v { margin-top: 2px; font-family: var(--font-mono); font-size: 0.79rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .dc-quartile {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    .dc-quartile::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 9px currentColor; }
+
+    .dc-note {
+      display: none;
+      margin-top: 10px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.24);
+      color: #fde68a;
+      font-size: 0.65rem;
+      line-height: 1.4;
+    }
+
+    .dc-note.visible { display: block; }
+
+    .dc-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .dc-actions .btn { padding: 8px 10px; font-size: 0.72rem; }
+
+    /* ------------------------------------------------------------------ */
+    /* Subject drawer                                                      */
+    /* ------------------------------------------------------------------ */
+    #drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.58);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    #subjects-drawer {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(548px, 94vw);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-radius: 18px 0 0 18px;
+      transform: translateX(105%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #subjects-drawer.open { transform: none; }
+
+    .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .drawer-title { font-size: 0.95rem; font-weight: 700; letter-spacing: -0.01em; }
+    .drawer-sub { margin-top: 3px; font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); }
+
+    .table-scroll {
+      flex: 1;
+      overflow: auto;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      scrollbar-width: thin;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid rgba(148, 163, 184, 0.10); }
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #0b1424;
+      color: var(--cyan);
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    td { color: #cbd5e1; }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); }
+    td.num { font-family: var(--font-mono); text-align: right; white-space: nowrap; }
+
+    .tier {
+      display: inline-flex;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .tier-1 { color: #67e8f9; background: rgba(34, 211, 238, 0.10); border: 1px solid rgba(34, 211, 238, 0.28); }
+    .tier-2 { color: #a5b4fc; background: rgba(129, 140, 248, 0.10); border: 1px solid rgba(129, 140, 248, 0.28); }
+    .tier-3 { color: #f9a8d4; background: rgba(244, 114, 182, 0.10); border: 1px solid rgba(244, 114, 182, 0.28); }
+    .tier-4 { color: #fda4af; background: rgba(244, 63, 94, 0.10); border: 1px solid rgba(244, 63, 94, 0.28); }
+
+    /* ------------------------------------------------------------------ */
+    /* Tour / hint / responsive                                            */
+    /* ------------------------------------------------------------------ */
+    #tour-banner {
+      position: fixed;
+      z-index: 25;
+      top: 108px;
+      left: 50%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #fde68a;
+      opacity: 0;
+      transform: translate(-50%, -8px);
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      white-space: nowrap;
+    }
+
+    #tour-banner.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    .rec-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 11px var(--coral);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    #hint-bar {
+      position: fixed;
+      z-index: 12;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(2, 6, 23, 0.46);
+      backdrop-filter: blur(8px);
+      color: rgba(148, 163, 184, 0.74);
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 44%, #0b1730 0%, #050b18 48%, var(--bg-void) 78%);
+      transition: opacity 0.55s ease;
+    }
+
+    #loader.hidden { opacity: 0; pointer-events: none; }
+
+    .orbit-loader { position: relative; width: 76px; height: 76px; }
+    .orbit-loader span {
+      position: absolute;
+      inset: 0;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 50%;
+      animation: spin 2.6s linear infinite;
+    }
+    .orbit-loader span:nth-child(2) { inset: 9px; border-color: rgba(129, 140, 248, 0.38); animation-duration: 1.8s; animation-direction: reverse; }
+    .orbit-loader span:nth-child(3) { inset: 18px; border-color: rgba(244, 63, 94, 0.38); animation-duration: 1.2s; }
+    .orbit-loader .core {
+      position: absolute;
+      inset: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #e0f2fe, var(--cyan) 55%, rgba(56, 189, 248, 0.1));
+      box-shadow: 0 0 26px rgba(56, 189, 248, 0.7);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    #loader-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    #loader-sub { max-width: 520px; font-size: 0.74rem; line-height: 1.5; color: var(--text-muted); }
+
+    #loader-retry {
+      display: none;
+      margin-top: 4px;
+      padding: 9px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #loader-retry.visible { display: inline-flex; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.88); }
+    }
+
+    @media (max-width: 1240px) {
+      .sidebar { width: 292px; }
+      .top-hud { left: 324px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-value { font-size: 1.28rem; }
+      #district-card { width: 308px; }
+    }
+
+    @media (max-width: 920px) {
+      .sidebar { width: 262px; padding: 13px; gap: 12px; }
+      .top-hud { left: 292px; gap: 9px; }
+      .brand-title { font-size: 0.92rem; }
+      .sidebar-foot { display: none; }
+      #hint-bar { display: none; }
+    }
+
+    @media (max-width: 720px) {
+      .sidebar { width: 238px; }
+      .top-hud { left: 266px; grid-template-columns: 1fr; }
+      .kpi-card:nth-child(n+3) { display: none; }
+      #district-card { right: 10px; left: 10px; width: auto; top: auto; bottom: 10px; }
+    }
+
+    /* ------------------------------------------------------------------ */
+    /* v3 controls, insights, table, comparison, cinema                   */
+    /* ------------------------------------------------------------------ */
+    .meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .year-badge {
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      padding: 3px 7px;
+      white-space: nowrap;
+    }
+    .mini-btn {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mini-btn:hover { color: var(--cyan); border-color: var(--glass-border-strong); }
+    .help-btn { margin-left: auto; }
+
+    .dual-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dual-select .control-group { min-width: 0; }
+    .dual-select select { padding: 8px 7px; font-size: 0.7rem; }
+
+    .filter-note {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.55rem;
+      white-space: nowrap;
+    }
+    .filter-chip button {
+      border: 0;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      line-height: 1;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+    .filter-chip.clear { color: var(--gold); border-color: rgba(250, 204, 21, 0.25); background: rgba(250, 204, 21, 0.07); }
+
+    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .button-row .btn { padding: 7px 6px; font-size: 0.68rem; }
+
+    .legend-scale {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.54rem;
+      color: rgba(148, 163, 184, 0.8);
+    }
+    .legend-scale span { white-space: nowrap; }
+    .toggle-mini { font-size: 0.68rem; padding: 3px 0; }
+    .toggle-mini .switch { width: 34px; height: 19px; }
+    .toggle-mini .switch .slider::before { width: 13px; height: 13px; left: 3px; top: 3px; }
+    .toggle-mini .switch input:checked + .slider::before { transform: translateX(15px); }
+    .link-btn {
+      align-self: flex-start;
+      border: 0;
+      background: transparent;
+      color: var(--cyan);
+      font-family: var(--font-ui);
+      font-size: 0.62rem;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .link-btn:hover { color: #e0f2fe; }
+
+    .ctx {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.55rem;
+      line-height: 1.3;
+      color: rgba(148, 163, 184, 0.8);
+      white-space: normal;
+    }
+    .ctx.good { color: #86efac; }
+    .ctx.bad { color: #fda4af; }
+    #tooltip .t-row .ctx-inline { color: var(--text-muted); font-size: 0.58rem; }
+
+    /* Onboarding / help */
+    #onboarding {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(7px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #onboarding.open { opacity: 1; pointer-events: auto; }
+    .onboarding-card {
+      width: min(650px, 94vw);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .onboarding-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .onboarding-card h2 { font-size: 1.35rem; letter-spacing: -0.03em; line-height: 1.2; }
+    .onboarding-lede { font-size: 0.78rem; line-height: 1.55; color: var(--text-muted); }
+    .onboarding-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .onboarding-step { display: flex; gap: 10px; padding: 11px; border-radius: 11px; background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(148, 163, 184, 0.12); }
+    .onboarding-step .num {
+      flex: 0 0 auto;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    .onboarding-step strong { display: block; font-size: 0.74rem; margin-bottom: 2px; }
+    .onboarding-step p { font-size: 0.67rem; line-height: 1.45; color: var(--text-muted); }
+    .onboarding-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .onboarding-check { display: flex; align-items: center; gap: 7px; font-size: 0.68rem; color: var(--text-muted); cursor: pointer; }
+    .onboarding-check input { accent-color: var(--cyan); }
+
+    #help-backdrop, #compare-backdrop, #roi-backdrop, #table-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.6);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    #help-backdrop { z-index: 84; }
+    #compare-backdrop { z-index: 78; }
+    #roi-backdrop, #table-backdrop { z-index: 44; }
+    #help-backdrop.open, #compare-backdrop.open, #roi-backdrop.open, #table-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    #help-modal {
+      position: fixed;
+      z-index: 86;
+      top: 50%;
+      left: 50%;
+      width: min(720px, 94vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 24px;
+      transform: translate(-50%, -46%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #help-modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
+    .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+    .help-section { display: flex; flex-direction: column; gap: 8px; }
+    .help-section h3 { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); }
+    .help-section p, .help-section li { font-size: 0.7rem; line-height: 1.55; color: var(--text-muted); }
+    .help-section ul { padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .help-section strong { color: var(--text-main); }
+    .help-note { padding: 10px; border-radius: 9px; background: rgba(250, 204, 21, 0.07); border: 1px solid rgba(250, 204, 21, 0.22); color: #fde68a; font-size: 0.66rem; line-height: 1.5; }
+
+    /* Right-side insight drawers */
+    #roi-drawer, #table-drawer {
+      position: fixed;
+      z-index: 50;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(430px, 95vw);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-radius: 18px 0 0 18px;
+      transform: translateX(105%);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #table-drawer { width: min(1040px, 97vw); }
+    #roi-drawer.open, #table-drawer.open { transform: none; }
+    .drawer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .drawer-actions .btn { width: auto; padding: 7px 10px; font-size: 0.68rem; }
+
+    .roi-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; }
+    .roi-row {
+      display: grid;
+      grid-template-columns: 26px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      background: rgba(2, 6, 23, 0.38);
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .roi-row:hover { border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.07); }
+    .roi-rank { font-family: var(--font-mono); font-size: 0.65rem; color: var(--gold); text-align: center; }
+    .roi-name { font-size: 0.74rem; font-weight: 600; line-height: 1.25; }
+    .roi-meta { margin-top: 2px; font-family: var(--font-mono); font-size: 0.58rem; color: var(--text-muted); }
+    .roi-score { text-align: right; font-family: var(--font-mono); font-size: 0.7rem; color: var(--gold); }
+    .roi-actions { display: flex; gap: 4px; justify-content: flex-end; margin-top: 3px; }
+    .roi-actions button { border: 1px solid rgba(148, 163, 184, 0.2); background: rgba(2, 6, 23, 0.5); color: var(--text-muted); border-radius: 6px; font-size: 0.58rem; padding: 2px 5px; cursor: pointer; }
+    .roi-actions button:hover { color: var(--cyan); border-color: var(--glass-border-strong); }
+
+    .table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .table-toolbar .table-meta { font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-muted); }
+    #table-drawer table { font-size: 0.68rem; }
+    #table-drawer th { font-size: 0.56rem; }
+    #table-drawer th.sortable { cursor: pointer; user-select: none; }
+    #table-drawer th.sortable:hover { color: #fff; }
+    #table-drawer th .sort-arrow { color: var(--gold); margin-left: 3px; }
+    #table-body tr { cursor: pointer; }
+    #table-body td.name { max-width: 270px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mini-tag { display: inline-flex; padding: 1px 5px; border-radius: 4px; font-size: 0.54rem; font-family: var(--font-mono); }
+    .mini-tag.q1 { color: #67e8f9; background: rgba(34,211,238,.1); }
+    .mini-tag.q2 { color: #c7d2fe; background: rgba(129,140,248,.1); }
+    .mini-tag.q3 { color: #f9a8d4; background: rgba(244,114,182,.1); }
+    .mini-tag.q4 { color: #fda4af; background: rgba(244,63,94,.1); }
+
+    /* Compare */
+    #compare-tray {
+      position: fixed;
+      z-index: 55;
+      left: 50%;
+      bottom: 58px;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      max-width: calc(100vw - 40px);
+    }
+    #compare-tray.visible { display: flex; }
+    .compare-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.1);
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      color: var(--text-main);
+      max-width: 210px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .compare-chip button { border: 0; background: transparent; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; padding: 0; }
+    #compare-modal {
+      position: fixed;
+      z-index: 80;
+      top: 50%;
+      left: 50%;
+      width: min(720px, 94vw);
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 22px;
+      transform: translate(-50%, -46%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #compare-modal.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
+    /* Show the comparison immediately; long transitions can stall on busy GPUs. */
+    #compare-modal, #compare-backdrop { transition: none; }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .compare-col { padding: 14px; border-radius: 12px; background: rgba(2, 6, 23, 0.45); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .compare-col h3 { font-size: 0.9rem; line-height: 1.3; margin: 6px 0 4px; }
+    .compare-col .state-chip { margin-bottom: 2px; }
+    .compare-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.1); font-family: var(--font-mono); font-size: 0.66rem; }
+    .compare-row span:first-child { color: var(--text-muted); }
+    .compare-row span:last-child { color: var(--text-main); }
+    .compare-delta { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.64rem; color: var(--text-muted); line-height: 1.5; }
+
+    /* Cinema */
+    #cinema-bars .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 7vh;
+      background: #000;
+      z-index: 60;
+      pointer-events: none;
+      transition: transform 0.4s ease;
+    }
+    #cinema-bars .bar.top { top: 0; transform: translateY(-100%); }
+    #cinema-bars .bar.bottom { bottom: 0; transform: translateY(100%); }
+    body.cinematic #cinema-bars .bar { transform: none; }
+    body.cinematic .sidebar,
+    body.cinematic .top-hud,
+    body.cinematic #hint-bar,
+    body.cinematic #tour-banner,
+    body.cinematic #district-card,
+    body.cinematic #compare-tray,
+    body.cinematic #tooltip,
+    body.cinematic #onboarding,
+    body.cinematic #help-backdrop,
+    body.cinematic #help-modal { opacity: 0 !important; pointer-events: none !important; }
+    #cinema-exit {
+      position: fixed;
+      z-index: 70;
+      top: 14px;
+      right: 14px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(2, 6, 23, 0.75);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      cursor: pointer;
+    }
+    body.cinematic #cinema-exit { display: inline-flex; }
+    #cinema-caption {
+      position: fixed;
+      z-index: 61;
+      left: 18px;
+      bottom: calc(7vh + 12px);
+      display: none;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.08em;
+      color: rgba(226, 232, 240, 0.75);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    body.cinematic #cinema-caption { display: block; }
+
+    #toast {
+      position: fixed;
+      z-index: 95;
+      left: 50%;
+      bottom: 72px;
+      transform: translate(-50%, 8px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(7, 13, 27, 0.94);
+      color: var(--text-main);
+      font-size: 0.7rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+    #compare-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    @media (max-width: 920px) {
+      .help-grid { grid-template-columns: 1fr; }
+      .onboarding-steps { grid-template-columns: 1fr; }
+      #table-drawer { width: 100vw; }
+      #roi-drawer { width: min(380px, 96vw); }
+    }
+  </style>
+</head>
+<body>
+  <div id="loader">
+    <div class="orbit-loader"><span></span><span></span><span></span><div class="core"></div></div>
+    <div id="loader-title">Initializing 3D Spatial Observatory</div>
+    <div id="loader-sub">Querying Supabase k12_education &amp; extruding state meshes…</div>
+    <button id="loader-retry" type="button">Retry</button>
+  </div>
+
+  <div id="canvas-container"></div>
+  <div id="vignette"></div>
+
+  <div id="onboarding" role="dialog" aria-modal="true" aria-label="How to read the observatory">
+    <div class="onboarding-card glass">
+      <div class="onboarding-kicker">A 20-second orientation</div>
+      <h2>This is a map of school spending and student outcomes.</h2>
+      <p class="onboarding-lede">
+        Each state is a 3D block. Its height shows spending or enrollment; its color shows proficiency or ROI.
+        The glowing dots are individual school districts.
+      </p>
+      <div class="onboarding-steps">
+        <div class="onboarding-step"><span class="num">1</span><div><strong>Height = money</strong><p>Taller states spend more per student (or enroll more students, if you switch Height By).</p></div></div>
+        <div class="onboarding-step"><span class="num">2</span><div><strong>Color = outcomes</strong><p>Cyan means lower proficiency; coral means higher. Switch Color By to see ROI or spending quartiles.</p></div></div>
+        <div class="onboarding-step"><span class="num">3</span><div><strong>Click to drill in</strong><p>Click a state to focus it, or search any district to fly straight to its node.</p></div></div>
+        <div class="onboarding-step"><span class="num">4</span><div><strong>Compare the cube</strong><p>Switch to the 3D scatter cube to compare spending, proficiency, and classroom budget share at once.</p></div></div>
+      </div>
+      <div class="onboarding-actions">
+        <button class="btn btn-primary" id="onboarding-start" type="button" style="width:auto;">Start exploring</button>
+        <label class="onboarding-check"><input type="checkbox" id="onboarding-hide" /> Don’t show again</label>
+      </div>
+    </div>
+  </div>
+
+  <div id="help-backdrop"></div>
+  <div id="help-modal" class="glass" role="dialog" aria-modal="true" aria-label="How to read this and data notes">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">How to read this observatory</div>
+        <div class="drawer-sub">SY 2021–22 assessments · FY 2022 finance</div>
+      </div>
+      <button class="icon-btn" id="help-close" type="button" aria-label="Close help">×</button>
+    </div>
+    <div class="help-grid">
+      <div class="help-section">
+        <h3>The visual encoding</h3>
+        <ul>
+          <li><strong>Height</strong> — average per-pupil instructional spending, or total state enrollment.</li>
+          <li><strong>Color</strong> — combined math + ELA proficiency, ROI score, or spending quartile.</li>
+          <li><strong>Dots</strong> — districts. Size is enrollment; color follows the active Color By mode.</li>
+          <li><strong>Gold beacon</strong> — the #1 highest-ROI district in the current view.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h3>Definitions</h3>
+        <ul>
+          <li><strong>ROI score</strong> — combined proficiency points per $1,000 of per-pupil instruction. It is not a financial return. Rankings exclude districts under $500/pupil or 50 students to reduce low-spend artifacts.</li>
+          <li><strong>Spending quartile</strong> — Q1 is the lowest 25% of per-pupil spending in the active view; Q4 is the highest.</li>
+          <li><strong>Suppressed</strong> — scores withheld or missing. The toggle can hide those districts.</li>
+          <li><strong>Correlation, not causation</strong> — spending patterns are descriptive, not proof that spending causes scores.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h3>Coverage & caveats</h3>
+        <ul>
+          <li><strong>49 states + DC</strong> are represented. Utah has no district-level rows in either 2022 EDFacts file.</li>
+          <li><strong>Illinois</strong> is ELA-only because its 2022 math file is absent from the source.</li>
+          <li>Some districts report only one subject, so math or ELA may show “—”.</li>
+          <li>National view samples major districts for legibility; zoom into a state to render every district.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h3>Sources</h3>
+        <ul>
+          <li>EDFacts SY 2021–22 district math and ELA achievement files.</li>
+          <li>NCES F-33 School District Finance Survey, FY 2022.</li>
+          <li>State assessment results are as reported to the U.S. Department of Education.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="help-note">
+      “ROI” here means proficiency per dollar, not dollars returned. Use it to start a conversation, not to rank a district’s quality on its own.
+    </div>
+  </div>
+
+  <aside class="sidebar glass" aria-label="Observatory controls">
+    <div class="brand-row">
+      <div class="brand-mark">3D</div>
+      <div>
+        <div class="brand-title">K-12 Spatial Education Observatory</div>
+        <div class="brand-sub">Performance &amp; ROI · Live Database</div>
+      </div>
+      <button class="icon-btn help-btn" id="help-btn" type="button" title="How to read this" aria-label="How to read this">?</button>
+    </div>
+
+    <div class="live-row">
+      <span class="db-badge"><span class="pulse-dot"></span> LIVE k12_education</span>
+      <button id="refresh-btn" class="mini-btn" type="button" title="Reload live data">↻</button>
+    </div>
+    <div class="meta-row">
+      <span class="year-badge">SY 2021–22 · FY 2022</span>
+      <span id="sync-time" class="sync-time">syncing…</span>
+    </div>
+
+    <div class="control-group">
+      <span class="control-label">3D View Mode</span>
+      <div class="mode-switch" role="tablist" aria-label="3D view mode">
+        <button class="mode-btn active" data-mode="geo" type="button" role="tab" aria-selected="true">Geographic Map</button>
+        <button class="mode-btn" data-mode="scatter" type="button" role="tab" aria-selected="false">3D ROI Scatter Cube</button>
+      </div>
+    </div>
+
+    <div class="dual-select">
+      <div class="control-group">
+        <label class="control-label" for="color-mode">Color By</label>
+        <select id="color-mode">
+          <option value="proficiency">Proficiency</option>
+          <option value="roi">ROI score</option>
+          <option value="spending">Spending quartile</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label class="control-label" for="height-mode">Height By</label>
+        <select id="height-mode">
+          <option value="spending">Spending</option>
+          <option value="enrollment">Enrollment</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="control-group search-group">
+      <label class="control-label" for="district-search">District Search</label>
+      <div class="search-wrap" id="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input id="district-search" type="text" placeholder="Search any school district…" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-results" />
+        <div id="search-results" class="search-results" role="listbox" aria-label="District search results"></div>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label class="control-label" for="state-select">Focus State / Drill-Down</label>
+      <select id="state-select">
+        <option value="ALL">All U.S. States (National View)</option>
+      </select>
+    </div>
+
+    <div class="control-group">
+      <label class="control-label" for="enroll-slider">
+        <span>Min Enrollment</span>
+        <span id="enroll-val" class="value">500</span>
+      </label>
+      <input type="range" id="enroll-slider" min="0" max="20000" step="250" value="500" />
+      <div class="range-scale"><span>0</span><span>20,000 students</span></div>
+    </div>
+
+    <div class="toggle-row">
+      <span>Exclude Suppressed / Missing Scores</span>
+      <label class="switch" aria-label="Exclude suppressed or missing scores">
+        <input type="checkbox" id="suppress-toggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="filter-note" id="hidden-count">—</div>
+    <div class="filter-chips" id="filter-chips"></div>
+
+    <button class="btn btn-primary" id="tour-btn" type="button">
+      <span id="tour-btn-icon">▶</span><span id="tour-btn-label">Play Demo Orbit</span>
+    </button>
+    <div class="button-row">
+      <button class="btn" id="subjects-btn" type="button">Math vs. ELA</button>
+      <button class="btn" id="roi-btn" type="button">Top ROI</button>
+    </div>
+    <div class="button-row">
+      <button class="btn" id="table-btn" type="button">Data Table</button>
+      <button class="btn btn-ghost" id="clear-filters-btn" type="button">Clear Filters</button>
+    </div>
+    <div class="button-row">
+      <button class="btn btn-ghost" id="reset-btn" type="button">Reset Camera</button>
+      <button class="btn btn-ghost" id="cinema-btn" type="button">Presentation</button>
+    </div>
+
+    <div class="legend">
+      <div class="legend-row"><strong id="legend-height">Height = Per-Pupil Spend</strong><span id="legend-mode">GEO</span></div>
+      <div id="legend-gradient-wrap">
+        <div class="gradient-bar" id="legend-gradient"></div>
+        <div class="legend-scale"><span id="legend-min">—</span><span id="legend-mid">—</span><span id="legend-max">—</span></div>
+      </div>
+      <div class="legend-row"><strong id="legend-color">Color = Combined Proficiency</strong></div>
+      <div class="q-bar" id="legend-qbar" aria-label="Spending quartile colors">
+        <span class="q-chip"><span class="q-dot" data-q="1" style="color:var(--q1);background:var(--q1)"></span>Q1</span>
+        <span class="q-chip"><span class="q-dot" data-q="2" style="color:var(--q2);background:var(--q2)"></span>Q2</span>
+        <span class="q-chip"><span class="q-dot" data-q="3" style="color:var(--q3);background:var(--q3)"></span>Q3</span>
+        <span class="q-chip"><span class="q-dot" data-q="4" style="color:var(--q4);background:var(--q4)"></span>Q4</span>
+      </div>
+      <div class="toggle-row toggle-mini">
+        <span>State labels</span>
+        <label class="switch" aria-label="Show state labels">
+          <input type="checkbox" id="labels-toggle" checked />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row toggle-mini">
+        <span>Colorblind-safe palette</span>
+        <label class="switch" aria-label="Use colorblind-safe palette">
+          <input type="checkbox" id="colorblind-toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="sidebar-foot">
+        Drag to orbit · Scroll to zoom · Click a state or district to focus.<br>
+        <span id="roi-def">ROI = proficiency points per $1,000/pupil, not financial return.</span>
+      </div>
+      <button class="link-btn" id="data-notes-btn" type="button">Data notes &amp; caveats</button>
+    </div>
+  </aside>
+
+  <header class="top-hud" aria-label="Key performance indicators">
+    <div class="kpi-card glass accent-cyan">
+      <div class="kpi-label">Active Districts</div>
+      <div class="kpi-value" id="kpi-districts">—</div>
+      <div class="kpi-sub" id="kpi-districts-sub">loading…</div>
+    </div>
+    <div class="kpi-card glass accent-indigo">
+      <div class="kpi-label">Avg Spending / Pupil</div>
+      <div class="kpi-value" id="kpi-spending">—</div>
+      <div class="kpi-sub">instructional expenditure</div>
+    </div>
+    <div class="kpi-card glass accent-gold">
+      <div class="kpi-label">Classroom Budget Share</div>
+      <div class="kpi-value" id="kpi-share">—</div>
+      <div class="kpi-sub">instructional ÷ total budget</div>
+    </div>
+    <div class="kpi-card glass accent-coral">
+      <div class="kpi-label">Avg Proficiency Rate</div>
+      <div class="kpi-value" id="kpi-prof">—</div>
+      <div class="kpi-sub">combined MATH + ELA</div>
+    </div>
+  </header>
+
+  <div id="tour-banner" class="glass">
+    <span class="rec-dot"></span>
+    <span id="tour-text">AUTO TOUR</span>
+  </div>
+
+  <div id="tooltip" class="glass" role="status" aria-live="polite"></div>
+
+  <aside id="district-card" class="glass" aria-label="District telemetry">
+    <div class="dc-head">
+      <div>
+        <span class="state-chip" id="dc-state">—</span>
+        <h2 id="dc-name">—</h2>
+      </div>
+      <button class="icon-btn" id="dc-close" type="button" aria-label="Close district telemetry">×</button>
+    </div>
+    <div class="dc-grid">
+      <div class="dc-cell"><div class="k">Enrollment</div><div class="v" id="dc-enroll">—</div></div>
+      <div class="dc-cell"><div class="k">$/Pupil Spend</div><div class="v" id="dc-spend">—</div><div class="ctx" id="dc-spend-ctx"></div></div>
+      <div class="dc-cell"><div class="k">Classroom Share</div><div class="v" id="dc-share">—</div></div>
+      <div class="dc-cell"><div class="k">Proficiency</div><div class="v" id="dc-prof">—</div><div class="ctx" id="dc-prof-ctx"></div></div>
+      <div class="dc-cell"><div class="k">Math</div><div class="v" id="dc-math">—</div></div>
+      <div class="dc-cell"><div class="k">ELA</div><div class="v" id="dc-ela">—</div></div>
+      <div class="dc-cell"><div class="k">Spending Quartile</div><div class="v"><span class="dc-quartile" id="dc-quartile">Q—</span></div></div>
+      <div class="dc-cell"><div class="k">ROI Rank</div><div class="v" id="dc-roi-rank">—</div><div class="ctx" id="dc-roi-ctx"></div></div>
+      <div class="dc-cell"><div class="k">ROI Score</div><div class="v" id="dc-roi">—</div></div>
+      <div class="dc-cell"><div class="k">LEA ID</div><div class="v" id="dc-leaid">—</div></div>
+    </div>
+    <div class="dc-note" id="dc-note"></div>
+    <div class="dc-actions">
+      <button class="btn btn-primary" id="dc-focus" type="button">Focus Node</button>
+      <button class="btn" id="dc-compare" type="button">Pin to Compare</button>
+      <button class="btn btn-ghost" id="dc-dismiss" type="button">Dismiss</button>
+    </div>
+  </aside>
+
+  <div id="drawer-backdrop"></div>
+  <aside id="subjects-drawer" class="glass" aria-label="Math versus ELA subject splits">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">Math vs. ELA Subject Splits</div>
+        <div class="drawer-sub" id="subjects-meta">queries_subjects.sql · district rankings</div>
+      </div>
+      <button class="icon-btn" id="subjects-close" type="button" aria-label="Close subject splits">×</button>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>District</th><th>State</th><th>Subject</th><th style="text-align:right">Prof %</th><th>Tier</th></tr>
+        </thead>
+        <tbody id="subjects-body">
+          <tr><td colspan="5" style="color:var(--text-muted)">Open the drawer to load queries_subjects.sql…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+
+  <div id="roi-backdrop"></div>
+  <aside id="roi-drawer" class="glass" aria-label="Top ROI districts">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">Top ROI Districts</div>
+        <div class="drawer-sub" id="roi-meta">Ranked by proficiency points per $1,000 / pupil</div>
+      </div>
+      <button class="icon-btn" id="roi-close" type="button" aria-label="Close ROI leaders">×</button>
+    </div>
+    <div class="drawer-actions">
+      <button class="btn btn-ghost" id="roi-clear-compare" type="button" style="width:auto;">Clear comparison</button>
+    </div>
+    <div class="roi-list" id="roi-list"></div>
+  </aside>
+
+  <div id="table-backdrop"></div>
+  <aside id="table-drawer" class="glass" aria-label="District data table">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">District Data Table</div>
+        <div class="drawer-sub">Exact values for the active filters · click a row to fly to the district</div>
+      </div>
+      <button class="icon-btn" id="table-close" type="button" aria-label="Close data table">×</button>
+    </div>
+    <div class="table-toolbar">
+      <span class="table-meta" id="table-meta">—</span>
+      <span class="table-meta">Showing top 300</span>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="name">District<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="state">State<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="enroll" style="text-align:right">Enrollment<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="spend" style="text-align:right">$/Pupil<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="share" style="text-align:right">Share %<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="prof" style="text-align:right">Prof %<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="roi" style="text-align:right">ROI<span class="sort-arrow"></span></th>
+            <th class="sortable" data-sort="quartile" style="text-align:right">Q<span class="sort-arrow"></span></th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr><td colspan="8" style="color:var(--text-muted)">Open the table to load districts…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+
+  <div id="compare-backdrop"></div>
+  <div id="compare-modal" class="glass" role="dialog" aria-modal="true" aria-label="District comparison">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">District Comparison</div>
+        <div class="drawer-sub">Same-year metrics · active view</div>
+      </div>
+      <button class="icon-btn" id="compare-close" type="button" aria-label="Close comparison">×</button>
+    </div>
+    <div id="compare-content"></div>
+  </div>
+
+  <div id="compare-tray" class="glass">
+    <div id="compare-chips"></div>
+    <button class="mini-btn" id="compare-open" type="button">Compare</button>
+    <button class="icon-btn" id="compare-clear" type="button" aria-label="Clear comparison" style="width:24px;height:24px;">×</button>
+  </div>
+
+  <div id="cinema-bars"><div class="bar top"></div><div class="bar bottom"></div></div>
+  <button id="cinema-exit" type="button">Exit presentation</button>
+  <div id="cinema-caption">K-12 Spatial Education Observatory · SY 2021–22</div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <div id="hint-bar">SCROLL = SLOW ZOOM · DRAG = ORBIT · CLICK STATE / DISTRICT = FOCUS</div>
+
+  <!-- Three.js + D3 + TopoJSON are vendored locally so the observatory works offline. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/static/vendor/three.module.js",
+        "three/addons/": "/static/vendor/"
+      }
+    }
+  </script>
+  <script src="/static/vendor/d3.min.js"></script>
+  <script src="/static/vendor/topojson-client.min.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/OrbitControls.js';
+
+    /* ================================================================== */
+    /* Constants & small helpers                                          */
+    /* ================================================================== */
+
+    const FIPS_TO_ABBR = {
+      '01':'AL','02':'AK','04':'AZ','05':'AR','06':'CA','08':'CO','09':'CT','10':'DE','11':'DC','12':'FL',
+      '13':'GA','15':'HI','16':'ID','17':'IL','18':'IN','19':'IA','20':'KS','21':'KY','22':'LA','23':'ME',
+      '24':'MD','25':'MA','26':'MI','27':'MN','28':'MS','29':'MO','30':'MT','31':'NE','32':'NV','33':'NH',
+      '34':'NJ','35':'NM','36':'NY','37':'NC','38':'ND','39':'OH','40':'OK','41':'OR','42':'PA','44':'RI',
+      '45':'SC','46':'SD','47':'TN','48':'TX','49':'UT','50':'VT','51':'VA','53':'WA','54':'WV','55':'WI','56':'WY'
+    };
+    const STATE_ABBRS = Object.values(FIPS_TO_ABBR).sort();
+
+    const PALETTES = {
+      neon: {
+        prof: [0x22d3ee, 0x818cf8, 0xf43f5e],
+        roi: [0x38bdf8, 0xfacc15, 0xf43f5e],
+        spend: [0x22d3ee, 0x818cf8, 0xf472b6, 0xf43f5e],
+        quartiles: ['#22d3ee', '#818cf8', '#f472b6', '#f43f5e']
+      },
+      colorblind: {
+        prof: [0x0072b2, 0x56b4e9, 0xe69f00],
+        roi: [0x0072b2, 0x009e73, 0xe69f00],
+        spend: [0x0072b2, 0x56b4e9, 0xe69f00, 0xd55e00],
+        quartiles: ['#0072b2', '#56b4e9', '#e69f00', '#d55e00']
+      }
+    };
+
+    let QUARTILE_HEX = [...PALETTES.neon.quartiles];
+    let QUARTILE_COLORS = QUARTILE_HEX.map(hex => new THREE.Color(hex));
+    const INACTIVE_COLOR = new THREE.Color(0x334155);
+    const SLATE = new THREE.Color(0x1e293b);
+    const WHITE = new THREE.Color(0xffffff);
+    const TOP_ROI_COLOR = new THREE.Color(0xfacc15);
+
+    function activePalette() {
+      return PALETTES[app.colorblind ? 'colorblind' : 'neon'];
+    }
+
+    function gradientColor(stops, t) {
+      const value = clamp(t, 0, 1);
+      const scaled = value * (stops.length - 1);
+      const index = Math.min(stops.length - 2, Math.floor(scaled));
+      return new THREE.Color(stops[index]).lerp(new THREE.Color(stops[index + 1]), scaled - index);
+    }
+
+    function proficiencyColor(prof) {
+      return gradientColor(activePalette().prof, (clamp(prof == null ? 30 : prof, 10, 80) - 10) / 70);
+    }
+
+    function roiColor(roi) {
+      const min = app.domains.roiMin ?? 0;
+      const max = Math.max(min + 0.1, app.domains.roiMax ?? 15);
+      return gradientColor(activePalette().roi, (roi - min) / (max - min));
+    }
+
+    function spendColor(spend) {
+      const min = app.domains.depthMin ?? 5000;
+      const max = Math.max(min + 1, app.domains.depthMax ?? 17000);
+      return gradientColor(activePalette().spend, (spend - min) / (max - min));
+    }
+
+    function metricColor(value, mode) {
+      if (mode === 'roi') return roiColor(value);
+      if (mode === 'spending') return spendColor(value);
+      return proficiencyColor(value);
+    }
+
+    function stateMetricValue(record, mode) {
+      if (!record || !record.count) return null;
+      if (mode === 'roi') return record.roiN ? record.roiSum / record.roiN : null;
+      if (mode === 'spending') return record.spendN ? record.spendSum / record.spendN : null;
+      return record.profN ? record.profSum / record.profN : null;
+    }
+
+    const DEFAULT_CAM_POS = new THREE.Vector3(0, 60, 72);
+    const DEFAULT_CAM_TARGET = new THREE.Vector3(0, 3, 0);
+    const SCATTER_CAM_POS = new THREE.Vector3(64, 52, 82);
+    const SCATTER_CAM_TARGET = new THREE.Vector3(0, 18, 0);
+    const CUBE = { x0: -32, x1: 32, y0: 2, y1: 40, z0: -32, z1: 32 };
+    // ROI is unstable for very low-spend / very small districts, so keep those
+    // out of the ranking and top-ROI beacon while still showing their raw values.
+    const ROI_MIN_SPEND = 500;
+    const ROI_MIN_ENROLL = 50;
+
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const nowMs = () => performance.now();
+
+    function finite(v) {
+      const n = typeof v === 'number' ? v : parseFloat(v);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function fmtInt(v) {
+      const n = finite(v);
+      return n == null ? '—' : Math.round(n).toLocaleString('en-US');
+    }
+
+    function fmtMoney(v) {
+      const n = finite(v);
+      return n == null ? '—' : '$' + Math.round(n).toLocaleString('en-US');
+    }
+
+    function fmtPct(v, digits = 1) {
+      const n = finite(v);
+      return n == null ? '—' : n.toFixed(digits) + '%';
+    }
+
+    function fmtScore(v) {
+      const n = finite(v);
+      return n == null ? '—' : n.toFixed(2);
+    }
+
+    function esc(value) {
+      return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
+    function quantile(sorted, q) {
+      if (!sorted.length) return 0;
+      const pos = (sorted.length - 1) * q;
+      const base = Math.floor(pos);
+      const rest = pos - base;
+      return sorted[base + 1] !== undefined
+        ? sorted[base] + rest * (sorted[base + 1] - sorted[base])
+        : sorted[base];
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function hashSeed(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+      return h >>> 0;
+    }
+
+    function ringArea(ring) {
+      let area = 0;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        area += ring[j].x * ring[i].z - ring[i].x * ring[j].z;
+      }
+      return Math.abs(area / 2);
+    }
+
+    function ringBounds(ring) {
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+      for (const p of ring) {
+        if (p.x < minX) minX = p.x;
+        if (p.x > maxX) maxX = p.x;
+        if (p.z < minZ) minZ = p.z;
+        if (p.z > maxZ) maxZ = p.z;
+      }
+      return { minX, maxX, minZ, maxZ };
+    }
+
+    function ringCentroid(ring) {
+      let twiceArea = 0, cx = 0, cz = 0;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const p = ring[i], q = ring[j];
+        const cross = q.x * p.z - p.x * q.z;
+        twiceArea += cross;
+        cx += (q.x + p.x) * cross;
+        cz += (q.z + p.z) * cross;
+      }
+      if (Math.abs(twiceArea) < 1e-9) {
+        let sx = 0, sz = 0;
+        for (const p of ring) { sx += p.x; sz += p.z; }
+        return { x: sx / ring.length, z: sz / ring.length };
+      }
+      return { x: cx / (3 * twiceArea), z: cz / (3 * twiceArea) };
+    }
+
+    function pointInRing(x, z, ring) {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const xi = ring[i].x, zi = ring[i].z;
+        const xj = ring[j].x, zj = ring[j].z;
+        if (((zi > z) !== (zj > z)) && (x < ((xj - xi) * (z - zi)) / (zj - zi) + xi)) inside = !inside;
+      }
+      return inside;
+    }
+
+    function samplePointsInRings(rings, count, seed) {
+      if (!rings.length) return Array.from({ length: count }, () => ({ x: 0, z: 0 }));
+      const rng = mulberry32(seed);
+      const areas = rings.map(ringArea);
+      const totalArea = areas.reduce((a, b) => a + b, 0) || 1;
+      const points = [];
+      let attempts = 0;
+      const maxAttempts = Math.max(240, count * 80);
+
+      while (points.length < count && attempts < maxAttempts) {
+        attempts++;
+        let pick = rng() * totalArea;
+        let ring = rings[0];
+        for (let i = 0; i < rings.length; i++) {
+          pick -= areas[i];
+          if (pick <= 0) { ring = rings[i]; break; }
+        }
+        const b = ringBounds(ring);
+        const padX = Math.max(0.04, (b.maxX - b.minX) * 0.05);
+        const padZ = Math.max(0.04, (b.maxZ - b.minZ) * 0.05);
+        const x = b.minX - padX + rng() * (b.maxX - b.minX + padX * 2);
+        const z = b.minZ - padZ + rng() * (b.maxZ - b.minZ + padZ * 2);
+        if (pointInRing(x, z, ring)) points.push({ x, z });
+      }
+
+      if (points.length < count) {
+        const c = ringCentroid(rings[0]);
+        const b = ringBounds(rings[0]);
+        const radius = Math.max(0.9, Math.min(b.maxX - b.minX, b.maxZ - b.minZ) * 0.42);
+        for (let i = points.length; i < count; i++) {
+          const angle = i * 2.399963229728653;
+          const rad = radius * Math.sqrt((i + 0.5) / count);
+          points.push({ x: c.x + Math.cos(angle) * rad, z: c.z + Math.sin(angle) * rad });
+        }
+      }
+      return points.slice(0, count);
+    }
+
+    function roundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function makeTextSprite(text, opts = {}) {
+      const fontSize = opts.fontSize || 56;
+      const padX = opts.padX ?? 22;
+      const padY = opts.padY ?? 13;
+      const font = `700 ${fontSize}px Inter, "Segoe UI", sans-serif`;
+      const measureCtx = document.createElement('canvas').getContext('2d');
+      measureCtx.font = font;
+      const textWidth = Math.ceil(measureCtx.measureText(text).width);
+      const canvas = document.createElement('canvas');
+      canvas.width = textWidth + padX * 2;
+      canvas.height = fontSize + padY * 2;
+      const ctx = canvas.getContext('2d');
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (opts.bg) {
+        roundedRect(ctx, 2, 2, canvas.width - 4, canvas.height - 4, 14);
+        ctx.fillStyle = opts.bg;
+        ctx.fill();
+        if (opts.border) {
+          ctx.strokeStyle = opts.border;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = opts.fg || '#e2e8f0';
+      ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.minFilter = THREE.LinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+
+      const material = new THREE.SpriteMaterial({
+        map: texture,
+        transparent: true,
+        depthWrite: false,
+        depthTest: opts.depthTest ?? true,
+        opacity: opts.opacity ?? 1
+      });
+      const sprite = new THREE.Sprite(material);
+      const height = opts.height || 2.1;
+      const aspect = canvas.width / canvas.height;
+      sprite.scale.set(height * aspect, height, 1);
+      sprite.renderOrder = opts.renderOrder ?? 0;
+      sprite.userData.aspect = aspect;
+      sprite.raycast = () => {};
+      return sprite;
+    }
+
+    /* ================================================================== */
+    /* DOM references                                                     */
+    /* ================================================================== */
+
+    const container = document.getElementById('canvas-container');
+    const loader = document.getElementById('loader');
+    const loaderTitle = document.getElementById('loader-title');
+    const loaderSub = document.getElementById('loader-sub');
+    const loaderRetry = document.getElementById('loader-retry');
+    const tooltip = document.getElementById('tooltip');
+    const stateSelect = document.getElementById('state-select');
+    const enrollSlider = document.getElementById('enroll-slider');
+    const enrollValue = document.getElementById('enroll-val');
+    const suppressToggle = document.getElementById('suppress-toggle');
+    const searchInput = document.getElementById('district-search');
+    const searchResults = document.getElementById('search-results');
+    const searchWrap = document.getElementById('search-wrap');
+    const districtCard = document.getElementById('district-card');
+    const subjectsDrawer = document.getElementById('subjects-drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+    const subjectsBody = document.getElementById('subjects-body');
+    const subjectsMeta = document.getElementById('subjects-meta');
+    const tourBanner = document.getElementById('tour-banner');
+    const tourText = document.getElementById('tour-text');
+    const tourBtn = document.getElementById('tour-btn');
+    const tourBtnIcon = document.getElementById('tour-btn-icon');
+    const tourBtnLabel = document.getElementById('tour-btn-label');
+    const syncTime = document.getElementById('sync-time');
+    const legendMode = document.getElementById('legend-mode');
+    const legendHeight = document.getElementById('legend-height');
+    const legendColor = document.getElementById('legend-color');
+    const legendGradient = document.getElementById('legend-gradient');
+    const legendGradientWrap = document.getElementById('legend-gradient-wrap');
+    const legendMin = document.getElementById('legend-min');
+    const legendMid = document.getElementById('legend-mid');
+    const legendMax = document.getElementById('legend-max');
+    const legendQbar = document.getElementById('legend-qbar');
+    const colorModeSelect = document.getElementById('color-mode');
+    const heightModeSelect = document.getElementById('height-mode');
+    const labelsToggle = document.getElementById('labels-toggle');
+    const colorblindToggle = document.getElementById('colorblind-toggle');
+    const hiddenCount = document.getElementById('hidden-count');
+    const filterChips = document.getElementById('filter-chips');
+    const helpBtn = document.getElementById('help-btn');
+    const refreshBtn = document.getElementById('refresh-btn');
+    const dataNotesBtn = document.getElementById('data-notes-btn');
+    const onboarding = document.getElementById('onboarding');
+    const onboardingStart = document.getElementById('onboarding-start');
+    const onboardingHide = document.getElementById('onboarding-hide');
+    const helpBackdrop = document.getElementById('help-backdrop');
+    const helpModal = document.getElementById('help-modal');
+    const helpClose = document.getElementById('help-close');
+    const roiBackdrop = document.getElementById('roi-backdrop');
+    const roiDrawer = document.getElementById('roi-drawer');
+    const roiList = document.getElementById('roi-list');
+    const roiMeta = document.getElementById('roi-meta');
+    const roiClose = document.getElementById('roi-close');
+    const roiClearCompare = document.getElementById('roi-clear-compare');
+    const tableBackdrop = document.getElementById('table-backdrop');
+    const tableDrawer = document.getElementById('table-drawer');
+    const tableBody = document.getElementById('table-body');
+    const tableMeta = document.getElementById('table-meta');
+    const tableClose = document.getElementById('table-close');
+    const compareBackdrop = document.getElementById('compare-backdrop');
+    const compareModal = document.getElementById('compare-modal');
+    const compareContent = document.getElementById('compare-content');
+    const compareTray = document.getElementById('compare-tray');
+    const compareChips = document.getElementById('compare-chips');
+    const compareOpen = document.getElementById('compare-open');
+    const compareClear = document.getElementById('compare-clear');
+    const compareClose = document.getElementById('compare-close');
+    const cinemaBtn = document.getElementById('cinema-btn');
+    const cinemaExit = document.getElementById('cinema-exit');
+    const toast = document.getElementById('toast');
+    const dcCompare = document.getElementById('dc-compare');
+
+    const kpiDistricts = document.getElementById('kpi-districts');
+    const kpiDistrictsSub = document.getElementById('kpi-districts-sub');
+    const kpiSpending = document.getElementById('kpi-spending');
+    const kpiShare = document.getElementById('kpi-share');
+    const kpiProf = document.getElementById('kpi-prof');
+
+    /* ================================================================== */
+    /* Global state                                                       */
+    /* ================================================================== */
+
+    const app = {
+      ready: false,
+      mode: 'geo',
+      modeProgress: 0,
+      modeTween: null,
+      districts: [],
+      active: [],
+      stateStats: new Map(),
+      stateGeoms: new Map(),
+      stateMeshes: [],
+      domains: {},
+      mapFade: 1,
+      topRoiIdx: -1,
+      selectedIdx: -1,
+      hoverIdx: -1,
+      filters: { state: 'ALL', minEnrollment: 500, excludeSuppressed: true },
+      tourActive: false,
+      tourIndex: -1,
+      tourLastSwitch: 0,
+      spotlight: null,
+      pointer: { x: 0, y: 0, inside: false, dirty: false },
+      searchResults: [],
+      searchCursor: -1,
+      searchIndex: [],
+      subjectsLoaded: false,
+      filterRaf: 0,
+      lastHoverAt: 0,
+      labelCheckAt: 0,
+      colorMode: 'proficiency',
+      heightMode: 'spending',
+      colorblind: localStorage.getItem('obs-colorblind') === '1',
+      showStateLabels: localStorage.getItem('obs-labels') !== '0',
+      onboardingSeen: localStorage.getItem('obs-onboarding') === '1',
+      compareIds: [],
+      tableSort: { key: 'roi', dir: 'desc' },
+      roiOpen: false,
+      tableOpen: false,
+      lodNational: false,
+      lodSignature: '',
+      lastLodAt: 0,
+      metrics: {}
+    };
+
+    /* ================================================================== */
+    /* Scene                                                              */
+    /* ================================================================== */
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.0052);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1200);
+    camera.position.copy(DEFAULT_CAM_POS);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.98;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+
+    // Slow, deliberate zoom: OrbitControls multiplies per-wheel distance by
+    // 0.95 ^ zoomSpeed. 0.35 is roughly 3x gentler than the default 1.0.
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.055;
+    controls.rotateSpeed = 0.65;
+    controls.panSpeed = 0.72;
+    controls.zoomSpeed = 0.35;
+    controls.zoomToCursor = true;
+    controls.minDistance = 5;
+    controls.maxDistance = 180;
+    controls.maxPolarAngle = Math.PI / 2.04;
+    controls.target.copy(DEFAULT_CAM_TARGET);
+    controls.autoRotateSpeed = 0.8;
+
+    scene.add(new THREE.AmbientLight(0xbfdbfe, 0.55));
+
+    const keyLight = new THREE.DirectionalLight(0x38bdf8, 1.45);
+    keyLight.position.set(32, 64, 42);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xf43f5e, 0.70);
+    rimLight.position.set(-42, 42, -34);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x818cf8, 0.38);
+    fillLight.position.set(0, 18, -50);
+    scene.add(fillLight);
+
+    const starGeometry = new THREE.BufferGeometry();
+    {
+      const starCount = 1500;
+      const positions = new Float32Array(starCount * 3);
+      const rng = mulberry32(90210);
+      for (let i = 0; i < starCount; i++) {
+        const radius = 130 + rng() * 150;
+        const theta = rng() * Math.PI * 2;
+        const phi = Math.acos(2 * rng() - 1);
+        positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+        positions[i * 3 + 1] = Math.abs(radius * Math.cos(phi)) * 0.85;
+        positions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+      }
+      starGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    }
+    const starMaterial = new THREE.PointsMaterial({
+      color: 0x38bdf8, size: 0.48, transparent: true, opacity: 0.42,
+      depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true
+    });
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene.add(stars);
+
+    const floorGrid = new THREE.GridHelper(150, 60, 0x1e293b, 0x0b1220);
+    floorGrid.position.y = -0.28;
+    floorGrid.material.transparent = true;
+    floorGrid.material.opacity = 0.38;
+    scene.add(floorGrid);
+
+    const stateMeshGroup = new THREE.Group();
+    const stateLabelGroup = new THREE.Group();
+    const axesGroup = new THREE.Group();
+    axesGroup.visible = false;
+    scene.add(stateMeshGroup, stateLabelGroup, axesGroup);
+
+    const pointsMaterial = new THREE.ShaderMaterial({
+      uniforms: {
+        uScale: { value: 1.0 }
+      },
+      vertexShader: `
+        uniform float uScale;
+        attribute float aSize;
+        attribute float aAlpha;
+        attribute vec3 aColor;
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vColor = aColor;
+          vAlpha = aAlpha;
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          gl_PointSize = clamp(aSize * uScale * (160.0 / max(1.0, -mv.z)), 1.0, 26.0);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        varying float vAlpha;
+        void main() {
+          vec2 uv = gl_PointCoord - vec2(0.5);
+          float d = length(uv);
+          if (d > 0.5) discard;
+          float core = smoothstep(0.16, 0.0, d);
+          float halo = smoothstep(0.5, 0.04, d);
+          vec3 col = vColor + core * 0.32;
+          gl_FragColor = vec4(col, (0.22 + 0.62 * core) * halo * vAlpha);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      depthTest: true,
+      blending: THREE.AdditiveBlending
+    });
+
+    let points = null;
+    let positionAttribute = null;
+    let colorAttribute = null;
+    let sizeAttribute = null;
+    let alphaAttribute = null;
+
+    const raycaster = new THREE.Raycaster();
+    const ndcMouse = new THREE.Vector2();
+    const tmpVector = new THREE.Vector3();
+    const tmpVector2 = new THREE.Vector3();
+
+    let camTween = null;
+    let hoverRing = null;
+    let selectionRing = null;
+    let topBeacon = null;
+    let tourRing = null;
+    let axesMaterials = [];
+    let axesLabels = [];
+
+    /* ================================================================== */
+    /* Ring / beacon helpers                                              */
+    /* ================================================================== */
+
+    function makeRing(color, radius, tube, opacity = 0.8) {
+      const material = new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 8, 48), material);
+      mesh.rotation.x = Math.PI / 2;
+      return mesh;
+    }
+
+    function buildOverlays() {
+      hoverRing = new THREE.Group();
+      const hover = makeRing(0xffffff, 0.52, 0.035, 0.85);
+      hoverRing.add(hover);
+      hoverRing.visible = false;
+      scene.add(hoverRing);
+
+      selectionRing = new THREE.Group();
+      const sel1 = makeRing(0x22d3ee, 0.85, 0.045, 0.95);
+      const sel2 = makeRing(0x22d3ee, 1.22, 0.02, 0.55);
+      sel2.scale.setScalar(1.08);
+      selectionRing.add(sel1, sel2);
+      selectionRing.visible = false;
+      scene.add(selectionRing);
+
+      topBeacon = new THREE.Group();
+
+      const goldRing = makeRing(0xfacc15, 1.30, 0.065, 0.95);
+      const goldRing2 = makeRing(0xfde68a, 1.92, 0.028, 0.55);
+      goldRing2.scale.setScalar(1.12);
+
+      const beamMaterial = new THREE.MeshBasicMaterial({
+        color: 0xfacc15, transparent: true, opacity: 0.4,
+        depthWrite: false, blending: THREE.AdditiveBlending
+      });
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 5.2, 6), beamMaterial);
+      beam.position.y = 2.6;
+
+      const label = makeTextSprite('★ TOP ROI', {
+        fontSize: 48, padX: 15, padY: 9, height: 1.05,
+        fg: '#fde68a', bg: 'rgba(41, 30, 2, 0.72)', border: 'rgba(250, 204, 21, 0.65)',
+        depthTest: false, renderOrder: 21
+      });
+      label.position.y = 4.9;
+
+      topBeacon.add(goldRing, goldRing2, beam, label);
+      topBeacon.userData.rings = [goldRing, goldRing2];
+      topBeacon.userData.beam = beam;
+      topBeacon.visible = false;
+      scene.add(topBeacon);
+
+      tourRing = makeRing(0xfacc15, 1.0, 0.035, 0.55);
+      tourRing.visible = false;
+      scene.add(tourRing);
+    }
+
+    /* ================================================================== */
+    /* U.S. map                                                           */
+    /* ================================================================== */
+
+    async function fetchAtlas() {
+      const urls = [
+        '/static/vendor/states-10m.json',
+        'https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json'
+      ];
+      let lastError = null;
+      for (const url of urls) {
+        try {
+          const response = await fetch(url, { cache: 'force-cache' });
+          if (response.ok) return response.json();
+          lastError = new Error(`HTTP ${response.status} for ${url}`);
+        } catch (error) {
+          lastError = error;
+        }
+      }
+      throw lastError || new Error('Unable to load U.S. state geometry');
+    }
+
+    async function loadAndBuildStates() {
+      if (!window.d3 || !window.topojson) throw new Error('D3 / TopoJSON failed to load.');
+      const atlas = await fetchAtlas();
+      const features = topojson.feature(atlas, atlas.objects.states).features;
+      const projection = d3.geoAlbersUsa().scale(95).translate([0, 0]);
+
+      const rawStates = [];
+      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+
+      for (const feature of features) {
+        const fips = String(feature.id).padStart(2, '0');
+        const abbr = FIPS_TO_ABBR[fips];
+        if (!abbr || !feature.geometry) continue;
+
+        const polygons = feature.geometry.type === 'Polygon'
+          ? [feature.geometry.coordinates]
+          : feature.geometry.coordinates;
+
+        const rings = [];
+        for (const polygon of polygons) {
+          if (!polygon || !polygon[0] || polygon[0].length < 3) continue;
+          const ring = [];
+          for (const coordinate of polygon[0]) {
+            const projected = projection(coordinate);
+            if (!projected || !Number.isFinite(projected[0]) || !Number.isFinite(projected[1])) continue;
+            ring.push({ x: projected[0], z: projected[1] });
+            if (projected[0] < minX) minX = projected[0];
+            if (projected[0] > maxX) maxX = projected[0];
+            if (projected[1] < minZ) minZ = projected[1];
+            if (projected[1] > maxZ) maxZ = projected[1];
+          }
+          if (ring.length >= 3) rings.push(ring);
+        }
+        if (rings.length) rawStates.push({ abbr, fips, rings });
+      }
+
+      if (!rawStates.length) throw new Error('No state geometries could be projected.');
+
+      const centerX = (minX + maxX) / 2;
+      const centerZ = (minZ + maxZ) / 2;
+
+      for (const raw of rawStates) {
+        const rings = raw.rings.map(ring => ring.map(point => ({
+          x: point.x - centerX,
+          z: point.z - centerZ
+        })));
+
+        let largest = rings[0];
+        let largestArea = -1;
+        for (const ring of rings) {
+          const area = ringArea(ring);
+          if (area > largestArea) { largestArea = area; largest = ring; }
+        }
+        const center = ringCentroid(largest);
+        const bounds = ringBounds(largest);
+        const radius = Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) / 2;
+
+        const geomRecord = {
+          abbr: raw.abbr,
+          fips: raw.fips,
+          rings,
+          center,
+          radius: Math.max(0.6, radius),
+          depth: 0.35,
+          meshes: [],
+          materials: [],
+          lineMaterials: [],
+          label: null,
+          count: 0,
+          avgSpend: null,
+          avgShare: null,
+          avgProf: null,
+          baseOpacity: 0.9
+        };
+
+        for (const ring of rings) {
+          const shape = new THREE.Shape();
+          shape.moveTo(ring[0].x, -ring[0].z);
+          for (let i = 1; i < ring.length; i++) shape.lineTo(ring[i].x, -ring[i].z);
+          shape.closePath();
+
+          const geometry = new THREE.ExtrudeGeometry(shape, {
+            depth: 1,
+            bevelEnabled: true,
+            bevelSegments: 1,
+            steps: 1,
+            bevelSize: 0.045,
+            bevelThickness: 0.045
+          });
+          geometry.rotateX(-Math.PI / 2);
+          geometry.computeVertexNormals();
+
+          const topMaterial = new THREE.MeshStandardMaterial({
+            color: 0x1e293b,
+            emissive: 0x1e293b,
+            emissiveIntensity: 0.12,
+            roughness: 0.46,
+            metalness: 0.24,
+            transparent: true,
+            opacity: 0.9
+          });
+
+          const sideMaterial = new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            emissive: 0x1e293b,
+            emissiveIntensity: 0.04,
+            roughness: 0.68,
+            metalness: 0.18,
+            transparent: true,
+            opacity: 0.8,
+            side: THREE.DoubleSide
+          });
+
+          const mesh = new THREE.Mesh(geometry, [topMaterial, sideMaterial]);
+          mesh.scale.y = 0.35;
+          mesh.userData = { type: 'state', abbr: raw.abbr, topMaterial, sideMaterial };
+          mesh.renderOrder = 1;
+
+          const outlineGeometry = new THREE.BufferGeometry().setFromPoints(
+            ring.map(point => new THREE.Vector3(point.x, 1.055, point.z))
+          );
+          const outlineMaterial = new THREE.LineBasicMaterial({
+            color: 0x7dd3fc,
+            transparent: true,
+            opacity: 0.22,
+            depthWrite: false
+          });
+          const outline = new THREE.LineLoop(outlineGeometry, outlineMaterial);
+          outline.renderOrder = 2;
+          mesh.add(outline);
+
+          stateMeshGroup.add(mesh);
+          geomRecord.meshes.push(mesh);
+          geomRecord.materials.push(topMaterial, sideMaterial);
+          geomRecord.lineMaterials.push(outlineMaterial);
+          app.stateMeshes.push(mesh);
+        }
+
+        const label = makeTextSprite(raw.abbr, {
+          fontSize: 62,
+          height: 1.9,
+          fg: '#e2e8f0',
+          bg: 'rgba(2, 6, 23, 0.58)',
+          border: 'rgba(56, 189, 248, 0.45)',
+          opacity: 0.85,
+          depthTest: false,
+          renderOrder: 20
+        });
+        label.position.set(center.x, 3.2, center.z);
+        label.userData = {
+          ...label.userData,
+          abbr: raw.abbr,
+          baseY: 3.2,
+          baseOpacity: 0.85,
+          phase: Math.random() * Math.PI * 2,
+          priority: radius
+        };
+        stateLabelGroup.add(label);
+        geomRecord.label = label;
+
+        app.stateGeoms.set(raw.abbr, geomRecord);
+      }
+    }
+
+    /* ================================================================== */
+    /* Data fetch / district enrichment                                   */
+    /* ================================================================== */
+
+    async function fetchObservatory() {
+      const response = await fetch(
+        '/api/observatory?state=ALL&min_enrollment=0&exclude_suppressed=false',
+        { cache: 'no-store' }
+      );
+      if (!response.ok) throw new Error(`/api/observatory returned HTTP ${response.status}`);
+      return response.json();
+    }
+
+    function enrichDistricts(payload) {
+      const rawDistricts = Array.isArray(payload.districts) ? payload.districts : [];
+
+      const districts = rawDistricts.map((raw, idx) => {
+        const fips = String(raw.state_fips || '').padStart(2, '0');
+        const stateAbbr = raw.state || FIPS_TO_ABBR[fips] || '??';
+        const spend = finite(raw.per_pupil_instructional);
+        const share = finite(raw.classroom_share_pct);
+        const prof = finite(raw.avg_proficiency);
+        const enroll = finite(raw.fall_membership) || 0;
+        const logEnroll = Math.log10(Math.max(10, enroll));
+
+        return {
+          idx,
+          leaid: raw.leaid,
+          district_name: raw.district_name || 'Unknown District',
+          state: stateAbbr,
+          state_fips: fips,
+          enroll,
+          spend,
+          share,
+          prof,
+          math: finite(raw.math_proficiency),
+          ela: finite(raw.ela_proficiency),
+          sizeBase: 1.5 + clamp((logEnroll - 1.3) / 4.2, 0, 1) * 2.4,
+          quartile: 1,
+          active: false,
+          roi: null,
+          roiRank: null,
+          geoX: 0,
+          geoY: 1,
+          geoZ: 0,
+          profNorm: 0,
+          scatter: new THREE.Vector3()
+        };
+      });
+
+      app.districts = districts;
+      app.searchIndex = districts
+        .slice()
+        .sort((a, b) => (a.district_name || '').localeCompare(b.district_name || ''));
+
+      if (!districts.length) {
+        app.domains = {
+          xMin: 4000, xMax: 22000, zMin: 20, zMax: 70,
+          profMin: 10, profMax: 80, depthMin: 5500, depthMax: 17000
+        };
+        return;
+      }
+
+      const spends = districts.map(d => d.spend).filter(v => v != null && v >= 0).sort((a, b) => a - b);
+      const shares = districts.map(d => d.share).filter(v => v != null).sort((a, b) => a - b);
+      const profs = districts.map(d => d.prof).filter(v => v != null).sort((a, b) => a - b);
+
+      const xMin = Math.max(0, Math.floor(quantile(spends, 0.02) / 500) * 500);
+      const xMax = Math.max(xMin + 5000, Math.ceil(quantile(spends, 0.98) / 500) * 500);
+      const zMin = 20;
+      const zMax = 70;
+      const profMin = Math.max(0, quantile(profs, 0.02));
+      const profMax = Math.max(profMin + 10, quantile(profs, 0.98));
+      const depthMin = quantile(spends, 0.05);
+      const depthMax = Math.max(depthMin + 1000, quantile(spends, 0.95));
+
+      app.domains = { xMin, xMax, zMin, zMax, profMin, profMax, depthMin, depthMax };
+
+      const byState = new Map();
+      for (const district of districts) {
+        if (!byState.has(district.state)) byState.set(district.state, []);
+        byState.get(district.state).push(district);
+      }
+
+      for (const [abbr, group] of byState) {
+        const geom = app.stateGeoms.get(abbr);
+        if (!geom) {
+          group.forEach((district, i) => {
+            district.geoX = (i % 12) * 0.25 - 1.5;
+            district.geoZ = Math.floor(i / 12) * 0.25 - 1.5;
+          });
+          continue;
+        }
+        const positions = samplePointsInRings(geom.rings, group.length, hashSeed(abbr));
+        group.forEach((district, i) => {
+          district.geoX = positions[i].x;
+          district.geoZ = positions[i].z;
+          district.profNorm = district.prof == null
+            ? 0
+            : clamp((district.prof - profMin) / Math.max(1, profMax - profMin), 0, 1);
+        });
+      }
+
+      for (const district of districts) {
+        const nx = district.spend == null ? 0 : clamp((district.spend - xMin) / Math.max(1, xMax - xMin), 0, 1);
+        const ny = district.prof == null ? 0 : clamp(district.prof / 100, 0, 1);
+        const nz = district.share == null ? 0 : clamp((district.share - zMin) / (zMax - zMin), 0, 1);
+        district.scatter.set(
+          CUBE.x0 + nx * (CUBE.x1 - CUBE.x0),
+          CUBE.y0 + ny * (CUBE.y1 - CUBE.y0),
+          CUBE.z0 + nz * (CUBE.z1 - CUBE.z0)
+        );
+      }
+    }
+
+    function buildPoints() {
+      const count = app.districts.length;
+      const geometry = new THREE.BufferGeometry();
+      const positions = new Float32Array(Math.max(1, count) * 3);
+      const colors = new Float32Array(Math.max(1, count) * 3);
+      const sizes = new Float32Array(Math.max(1, count));
+      const alphas = new Float32Array(Math.max(1, count));
+
+      for (let i = 0; i < count; i++) {
+        const district = app.districts[i];
+        positions[i * 3] = district.geoX;
+        positions[i * 3 + 1] = district.geoY;
+        positions[i * 3 + 2] = district.geoZ;
+
+        const color = QUARTILE_COLORS[0];
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+        sizes[i] = district.sizeBase;
+        alphas[i] = 0.9;
+      }
+
+      positionAttribute = new THREE.BufferAttribute(positions, 3);
+      colorAttribute = new THREE.BufferAttribute(colors, 3);
+      sizeAttribute = new THREE.BufferAttribute(sizes, 1);
+      alphaAttribute = new THREE.BufferAttribute(alphas, 1);
+
+      geometry.setAttribute('position', positionAttribute);
+      geometry.setAttribute('aColor', colorAttribute);
+      geometry.setAttribute('aSize', sizeAttribute);
+      geometry.setAttribute('aAlpha', alphaAttribute);
+
+      points = new THREE.Points(geometry, pointsMaterial);
+      points.frustumCulled = false;
+      points.renderOrder = 3;
+      scene.add(points);
+    }
+
+    /* ================================================================== */
+    /* Scatter axes                                                       */
+    /* ================================================================== */
+
+    function setMaterialBaseOpacity(material, value) {
+      if (!material.userData) material.userData = {};
+      material.userData.baseOpacity = value;
+    }
+
+    function addAxisLine(pointsArray, material) {
+      const geometry = new THREE.BufferGeometry().setFromPoints(pointsArray);
+      const line = new THREE.Line(geometry, material);
+      line.renderOrder = 0;
+      axesGroup.add(line);
+    }
+
+    function addAxisLabel(text, position, height = 1.2, color = '#cbd5e1') {
+      const sprite = makeTextSprite(text, {
+        fontSize: 46,
+        padX: 10,
+        padY: 6,
+        height,
+        fg: color,
+        bg: 'rgba(2, 6, 23, 0.58)',
+        border: 'rgba(148, 163, 184, 0.22)',
+        opacity: 0.8,
+        depthTest: false,
+        renderOrder: 15
+      });
+      sprite.position.copy(position);
+      sprite.userData.baseOpacity = 0.8;
+      axesGroup.add(sprite);
+      axesLabels.push(sprite);
+    }
+
+    function buildScatterAxes() {
+      while (axesGroup.children.length) axesGroup.remove(axesGroup.children[0]);
+      axesMaterials = [];
+      axesLabels = [];
+
+      const gridMaterial = new THREE.LineBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0, depthWrite: false
+      });
+      setMaterialBaseOpacity(gridMaterial, 0.14);
+      axesMaterials.push(gridMaterial);
+
+      const tickMaterial = new THREE.LineBasicMaterial({
+        color: 0x64748b, transparent: true, opacity: 0, depthWrite: false
+      });
+      setMaterialBaseOpacity(tickMaterial, 0.30);
+      axesMaterials.push(tickMaterial);
+
+      const xMaterial = new THREE.LineBasicMaterial({
+        color: 0xf43f5e, transparent: true, opacity: 0, depthWrite: false
+      });
+      setMaterialBaseOpacity(xMaterial, 0.85);
+      axesMaterials.push(xMaterial);
+
+      const yMaterial = new THREE.LineBasicMaterial({
+        color: 0x22d3ee, transparent: true, opacity: 0, depthWrite: false
+      });
+      setMaterialBaseOpacity(yMaterial, 0.85);
+      axesMaterials.push(yMaterial);
+
+      const zMaterial = new THREE.LineBasicMaterial({
+        color: 0x818cf8, transparent: true, opacity: 0, depthWrite: false
+      });
+      setMaterialBaseOpacity(zMaterial, 0.85);
+      axesMaterials.push(zMaterial);
+
+      // Floor grid.
+      for (let i = 0; i <= 6; i++) {
+        const x = lerp(CUBE.x0, CUBE.x1, i / 6);
+        addAxisLine([new THREE.Vector3(x, 0, CUBE.z0), new THREE.Vector3(x, 0, CUBE.z1)], gridMaterial);
+        const z = lerp(CUBE.z0, CUBE.z1, i / 6);
+        addAxisLine([new THREE.Vector3(CUBE.x0, 0, z), new THREE.Vector3(CUBE.x1, 0, z)], gridMaterial);
+      }
+
+      // Back wall (z = CUBE.z0).
+      for (let i = 0; i <= 6; i++) {
+        const x = lerp(CUBE.x0, CUBE.x1, i / 6);
+        addAxisLine([new THREE.Vector3(x, 0, CUBE.z0), new THREE.Vector3(x, CUBE.y1, CUBE.z0)], gridMaterial);
+        const y = lerp(0, CUBE.y1, i / 6);
+        addAxisLine([new THREE.Vector3(CUBE.x0, y, CUBE.z0), new THREE.Vector3(CUBE.x1, y, CUBE.z0)], gridMaterial);
+      }
+
+      // Left wall (x = CUBE.x0).
+      for (let i = 0; i <= 6; i++) {
+        const z = lerp(CUBE.z0, CUBE.z1, i / 6);
+        addAxisLine([new THREE.Vector3(CUBE.x0, 0, z), new THREE.Vector3(CUBE.x0, CUBE.y1, z)], gridMaterial);
+        const y = lerp(0, CUBE.y1, i / 6);
+        addAxisLine([new THREE.Vector3(CUBE.x0, y, CUBE.z0), new THREE.Vector3(CUBE.x0, y, CUBE.z1)], gridMaterial);
+      }
+
+      // Axis arrows from the back-left floor corner.
+      const origin = new THREE.Vector3(CUBE.x0, 0, CUBE.z0);
+      const arrowX = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), origin, CUBE.x1 - CUBE.x0 + 5, 0xf43f5e, 3.4, 1.5);
+      const arrowY = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), origin, CUBE.y1 + 5, 0x22d3ee, 3.4, 1.5);
+      const arrowZ = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), origin, CUBE.z1 - CUBE.z0 + 5, 0x818cf8, 3.4, 1.5);
+      for (const arrow of [arrowX, arrowY, arrowZ]) {
+        arrow.traverse(child => {
+          if (child.material) {
+            child.material.transparent = true;
+            child.material.opacity = 0;
+            child.material.depthWrite = false;
+            setMaterialBaseOpacity(child.material, 0.85);
+            axesMaterials.push(child.material);
+          }
+        });
+        axesGroup.add(arrow);
+      }
+
+      const d = app.domains;
+      const xTicks = [d.xMin, (d.xMin + d.xMax) / 2, d.xMax];
+      for (const value of xTicks) {
+        const x = lerp(CUBE.x0, CUBE.x1, clamp((value - d.xMin) / Math.max(1, d.xMax - d.xMin), 0, 1));
+        addAxisLine(
+          [new THREE.Vector3(x, 0, CUBE.z0 - 0.01), new THREE.Vector3(x, 0.9, CUBE.z0 - 0.01)],
+          tickMaterial
+        );
+        addAxisLabel('$' + Math.round(value / 1000) + 'k', new THREE.Vector3(x, 0.9, CUBE.z0 - 2.2), 1.15, '#fda4af');
+      }
+
+      const yTicks = [20, 40, 60, 80];
+      for (const value of yTicks) {
+        const y = lerp(CUBE.y0, CUBE.y1, value / 100);
+        addAxisLabel(value + '%', new THREE.Vector3(CUBE.x0 + 1.0, y, CUBE.z0 - 0.6), 1.15, '#67e8f9');
+      }
+
+      const zTicks = [20, 40, 60];
+      for (const value of zTicks) {
+        const z = lerp(CUBE.z0, CUBE.z1, clamp((value - d.zMin) / (d.zMax - d.zMin), 0, 1));
+        addAxisLabel(value + '%', new THREE.Vector3(CUBE.x0 + 1.0, 0.9, z), 1.15, '#a5b4fc');
+      }
+
+      addAxisLabel('SPEND / PUPIL ($)', new THREE.Vector3(CUBE.x1 + 6.0, 0.9, CUBE.z0), 1.25, '#fda4af');
+      addAxisLabel('PROFICIENCY (%)', new THREE.Vector3(CUBE.x0 + 2.0, CUBE.y1 + 3.0, CUBE.z0), 1.25, '#67e8f9');
+      addAxisLabel('BUDGET SHARE (%)', new THREE.Vector3(CUBE.x0 + 14.0, 0.8, CUBE.z1 - 2.0), 1.25, '#a5b4fc');
+
+      updateAxesOpacity(app.modeProgress);
+    }
+
+    function updateAxesOpacity(value) {
+      const opacity = clamp(value, 0, 1);
+      for (const material of axesMaterials) {
+        material.opacity = ((material.userData && material.userData.baseOpacity) ?? 0.2) * opacity;
+      }
+      for (const sprite of axesLabels) {
+        sprite.material.opacity = (sprite.userData.baseOpacity ?? 0.8) * opacity;
+      }
+      axesGroup.visible = opacity > 0.012;
+    }
+
+    /* ================================================================== */
+    /* Filtering & visual updates                                         */
+    /* ================================================================== */
+
+    function assignPercentiles(context) {
+      const profValues = context.filter(d => d.prof != null).map(d => d.prof).sort((a, b) => a - b);
+      const spendValues = context.filter(d => d.spend != null).map(d => d.spend).sort((a, b) => a - b);
+      const roiValues = context.filter(d => d.roi != null).map(d => d.roi).sort((a, b) => a - b);
+
+      function pct(sorted, value) {
+        if (value == null || !sorted.length) return null;
+        let lo = 0;
+        let hi = sorted.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (sorted[mid] <= value) lo = mid + 1;
+          else hi = mid;
+        }
+        return Math.round((lo / sorted.length) * 100);
+      }
+
+      for (const district of context) {
+        district.profPct = pct(profValues, district.prof);
+        district.spendPct = pct(spendValues, district.spend);
+        district.roiPct = pct(roiValues, district.roi);
+      }
+    }
+
+    function computeLodState() {
+      const distance = camera.position.distanceTo(controls.target);
+      const national = app.filters.state === 'ALL' && distance > 58 && app.mode === 'geo';
+      app.lodNational = national;
+      app.lodSignature = (national ? 'N' : 'L') + (distance > 80 ? 'f' : distance > 58 ? 'm' : 'n');
+
+      if (!national) {
+        for (const district of app.districts) district.lod = district.active;
+        return;
+      }
+
+      const byState = new Map();
+      for (const district of app.active) {
+        if (!byState.has(district.state)) byState.set(district.state, []);
+        byState.get(district.state).push(district);
+      }
+
+      const cap = 170;
+      for (const list of byState.values()) {
+        list.sort((a, b) => b.enroll - a.enroll || a.idx - b.idx);
+        list.forEach((district, index) => { district.lod = index < cap; });
+      }
+      for (const district of app.districts) {
+        if (!district.active) district.lod = false;
+      }
+    }
+
+    function stateAverages(abbr) {
+      const record = app.stateStats.get(abbr);
+      if (!record || !record.count) return null;
+      return {
+        count: record.count,
+        students: record.students,
+        spend: record.spendN ? record.spendSum / record.spendN : null,
+        share: record.shareN ? record.shareSum / record.shareN : null,
+        prof: record.profN ? record.profSum / record.profN : null,
+        roi: record.roiN ? record.roiSum / record.roiN : null
+      };
+    }
+
+    function hexFromInt(value) {
+      return '#' + value.toString(16).padStart(6, '0');
+    }
+
+    function updateLegend() {
+      const mode = app.colorMode;
+      const palette = activePalette();
+      legendMode.textContent = app.mode === 'scatter' ? 'SCATTER' : 'GEO';
+      if (app.mode === 'scatter') {
+        legendHeight.textContent = 'X = Spend · Y = Proficiency · Z = Share';
+      } else {
+        legendHeight.textContent = app.heightMode === 'enrollment'
+          ? 'Height = State Enrollment'
+          : 'Height = Per-Pupil Spend';
+      }
+
+      legendColor.textContent = mode === 'roi'
+        ? 'Color = ROI Score'
+        : mode === 'spending'
+          ? 'Color = Spending Quartile'
+          : 'Color = Combined Proficiency';
+
+      const qbarVisible = mode === 'spending';
+      legendQbar.style.display = qbarVisible ? 'grid' : 'none';
+      legendGradientWrap.style.display = qbarVisible ? 'none' : 'block';
+
+      if (mode === 'proficiency') {
+        legendGradient.style.background = `linear-gradient(90deg, ${hexFromInt(palette.prof[0])}, ${hexFromInt(palette.prof[1])}, ${hexFromInt(palette.prof[2])})`;
+        legendMin.textContent = '10%';
+        legendMid.textContent = '45%';
+        legendMax.textContent = '80%';
+      } else if (mode === 'roi') {
+        legendGradient.style.background = `linear-gradient(90deg, ${hexFromInt(palette.roi[0])}, ${hexFromInt(palette.roi[1])}, ${hexFromInt(palette.roi[2])})`;
+        const min = app.domains.roiMin ?? 0;
+        const max = app.domains.roiMax ?? 15;
+        legendMin.textContent = min.toFixed(1);
+        legendMid.textContent = ((min + max) / 2).toFixed(1);
+        legendMax.textContent = max.toFixed(1);
+      }
+
+      document.querySelectorAll('#legend-qbar .q-dot').forEach((dot, index) => {
+        dot.style.color = QUARTILE_HEX[index];
+        dot.style.background = QUARTILE_HEX[index];
+      });
+    }
+
+    function setPalette(colorblind) {
+      app.colorblind = Boolean(colorblind);
+      localStorage.setItem('obs-colorblind', app.colorblind ? '1' : '0');
+      const palette = activePalette();
+      QUARTILE_HEX = [...palette.quartiles];
+      QUARTILE_COLORS = QUARTILE_HEX.map(hex => new THREE.Color(hex));
+      document.documentElement.style.setProperty('--q1', QUARTILE_HEX[0]);
+      document.documentElement.style.setProperty('--q2', QUARTILE_HEX[1]);
+      document.documentElement.style.setProperty('--q3', QUARTILE_HEX[2]);
+      document.documentElement.style.setProperty('--q4', QUARTILE_HEX[3]);
+      updateStateVisuals();
+      updatePointAppearance();
+      updateLegend();
+    }
+
+    function updateFilterSummary() {
+      const hidden = app.districts.length - app.active.length;
+      hiddenCount.textContent = hidden > 0
+        ? `${hidden.toLocaleString('en-US')} hidden by current filters`
+        : 'All loaded districts visible';
+
+      const chips = [];
+      if (app.filters.state !== 'ALL') {
+        chips.push(`<span class="filter-chip">State: ${esc(app.filters.state)}<button type="button" data-reset="state" aria-label="Reset state filter">×</button></span>`);
+      }
+      if (app.filters.minEnrollment !== 500) {
+        chips.push(`<span class="filter-chip">Min ${app.filters.minEnrollment.toLocaleString('en-US')}<button type="button" data-reset="enroll" aria-label="Reset enrollment filter">×</button></span>`);
+      }
+      if (!app.filters.excludeSuppressed) {
+        chips.push(`<span class="filter-chip">Suppressed included<button type="button" data-reset="suppress" aria-label="Reset suppression filter">×</button></span>`);
+      }
+      if (chips.length) {
+        chips.push('<button type="button" class="filter-chip clear" data-reset="all">Clear all</button>');
+      }
+      filterChips.innerHTML = chips.join('');
+    }
+
+    function clearFilters(showMessage = true) {
+      app.filters = { state: 'ALL', minEnrollment: 500, excludeSuppressed: true };
+      stateSelect.value = 'ALL';
+      enrollSlider.value = '500';
+      enrollValue.textContent = '500';
+      suppressToggle.checked = true;
+      clearSelection();
+      applyFilters();
+      if (showMessage) showToast('Filters cleared');
+    }
+
+    function applyFilters() {
+      const filters = app.filters;
+      const context = [];
+      for (const district of app.districts) {
+        const passes = district.enroll >= filters.minEnrollment &&
+          (!filters.excludeSuppressed || district.prof != null);
+        if (passes) context.push(district);
+      }
+
+      const active = filters.state === 'ALL'
+        ? context
+        : context.filter(district => district.state === filters.state);
+
+      app.active = active;
+      const activeSet = new Set(active);
+      for (const district of app.districts) {
+        district.active = activeSet.has(district);
+        if (!district.active) {
+          district.roi = null;
+          district.roiRank = null;
+        }
+      }
+
+      const sortedBySpend = active.slice().sort((a, b) =>
+        (a.spend == null ? Number.POSITIVE_INFINITY : a.spend) -
+        (b.spend == null ? Number.POSITIVE_INFINITY : b.spend) || a.idx - b.idx
+      );
+      const n = active.length;
+      sortedBySpend.forEach((district, index) => {
+        district.quartile = n ? Math.floor((index * 4) / n) + 1 : 1;
+      });
+
+      // ROI is computed for the whole filtered context so percentile and state
+      // comparisons remain national even while one state is drilled into.
+      for (const district of context) {
+        district.roi = district.spend >= ROI_MIN_SPEND &&
+          district.enroll >= ROI_MIN_ENROLL &&
+          district.prof != null
+          ? (district.prof / district.spend) * 1000
+          : null;
+      }
+
+      const sortedByRoi = active
+        .filter(district => district.roi != null)
+        .sort((a, b) => b.roi - a.roi || a.idx - b.idx);
+
+      let rank = 0;
+      let previous = null;
+      for (const district of sortedByRoi) {
+        if (previous == null || Math.abs(district.roi - previous) > 1e-10) {
+          rank++;
+          previous = district.roi;
+        }
+        district.roiRank = rank;
+      }
+      for (const district of active) {
+        if (district.roi == null) district.roiRank = null;
+      }
+
+      app.topRoiIdx = sortedByRoi.length ? sortedByRoi[0].idx : -1;
+
+      const roiValues = context
+        .filter(district => district.roi != null)
+        .map(district => district.roi)
+        .sort((a, b) => a - b);
+      if (roiValues.length) {
+        const roiMin = quantile(roiValues, 0.02);
+        const roiMax = Math.max(roiMin + 0.1, quantile(roiValues, 0.98));
+        app.domains.roiMin = roiMin;
+        app.domains.roiMax = roiMax;
+      } else {
+        app.domains.roiMin = 0;
+        app.domains.roiMax = 15;
+      }
+
+      assignPercentiles(context);
+
+      // State map context intentionally ignores the state drill-down so the
+      // national map stays colored while the user inspects one state.
+      const stats = new Map();
+      for (const district of context) {
+        let record = stats.get(district.state);
+        if (!record) {
+          record = {
+            count: 0, students: 0,
+            spendSum: 0, spendN: 0,
+            shareSum: 0, shareN: 0,
+            profSum: 0, profN: 0,
+            roiSum: 0, roiN: 0
+          };
+          stats.set(district.state, record);
+        }
+        record.count++;
+        record.students += district.enroll;
+        if (district.spend != null) { record.spendSum += district.spend; record.spendN++; }
+        if (district.share != null) { record.shareSum += district.share; record.shareN++; }
+        if (district.prof != null) { record.profSum += district.prof; record.profN++; }
+        if (district.roi != null) { record.roiSum += district.roi; record.roiN++; }
+      }
+      app.stateStats = stats;
+
+      const enrolls = [...stats.values()].map(record => record.students).filter(value => value > 0);
+      app.domains.stateEnrollMin = enrolls.length ? Math.min(...enrolls) : 1;
+      app.domains.stateEnrollMax = enrolls.length ? Math.max(...enrolls) : 2;
+
+      app.hoverIdx = -1;
+      hideTooltip();
+      computeLodState();
+
+      updateStateVisuals();
+      updateGeoHeights();
+      updatePointAppearance();
+      refreshPointPositions();
+      updateKpis(active);
+      updateBeaconVisibility();
+      updateLegend();
+      updateFilterSummary();
+
+      if (app.roiOpen) renderRoiLeaders();
+      if (app.tableOpen) renderTable();
+      if (app.selectedIdx >= 0) updateDistrictCard(app.selectedIdx);
+      if (app.mode === 'scatter') {
+        // Keep axes visible and map faded when filters change mid-scatter.
+        updateMapFade(1 - 0.92 * app.modeProgress);
+      }
+    }
+
+    function stateDepthFor(abbr) {
+      const geom = app.stateGeoms.get(abbr);
+      return geom ? geom.depth : 0.35;
+    }
+
+    function updateStateVisuals() {
+      const d = app.domains;
+      for (const [abbr, geom] of app.stateGeoms) {
+        const record = app.stateStats.get(abbr);
+        const count = record ? record.count : 0;
+        const avgSpend = record && record.spendN ? record.spendSum / record.spendN : null;
+        const avgShare = record && record.shareN ? record.shareSum / record.shareN : null;
+        const avgProf = record && record.profN ? record.profSum / record.profN : null;
+        const avgRoi = record && record.roiN ? record.roiSum / record.roiN : null;
+        const metricValue = stateMetricValue(record, app.colorMode);
+
+        geom.count = count;
+        geom.avgSpend = avgSpend;
+        geom.avgShare = avgShare;
+        geom.avgProf = avgProf;
+        geom.avgRoi = avgRoi;
+
+        let depth = 0.22;
+        if (count) {
+          if (app.heightMode === 'enrollment') {
+            const min = Math.max(1, d.stateEnrollMin || 1);
+            const max = Math.max(min + 1, d.stateEnrollMax || 2);
+            depth = 0.5 + clamp(
+              (Math.log10(Math.max(1, record.students)) - Math.log10(min)) /
+              (Math.log10(max) - Math.log10(min)),
+              0, 1
+            ) * 6.2;
+          } else {
+            depth = 0.5 + clamp(
+              ((avgSpend ?? d.depthMin) - d.depthMin) /
+              Math.max(1, d.depthMax - d.depthMin),
+              0, 1
+            ) * 6.2;
+          }
+        }
+        geom.depth = depth;
+
+        const color = count && metricValue != null ? metricColor(metricValue, app.colorMode) : SLATE.clone();
+        const selected = app.filters.state === abbr;
+        const baseOpacity = count ? (selected ? 1.0 : 0.9) : 0.24;
+        geom.baseOpacity = baseOpacity;
+
+        for (const mesh of geom.meshes) {
+          mesh.scale.y = depth;
+          const top = mesh.userData.topMaterial;
+          const side = mesh.userData.sideMaterial;
+          top.color.copy(color);
+          top.emissive.copy(color);
+          top.emissiveIntensity = count ? (selected ? 0.34 : 0.20) : 0.03;
+          top.opacity = baseOpacity * app.mapFade;
+          side.color.copy(color).multiplyScalar(0.30);
+          side.emissive.copy(color);
+          side.emissiveIntensity = 0.04;
+          side.opacity = baseOpacity * 0.78 * app.mapFade;
+        }
+
+        for (const lineMaterial of geom.lineMaterials) {
+          lineMaterial.color.copy(color).lerp(WHITE, 0.42);
+          lineMaterial.opacity = 0.30 * app.mapFade;
+        }
+
+        const label = geom.label;
+        label.userData.baseY = depth + 2.4;
+        label.position.y = label.userData.baseY;
+        label.userData.baseOpacity = count ? (selected ? 1.0 : 0.74) : 0.22;
+        label.userData.priority = (selected ? 1e6 : 0) + (app.spotlight === abbr ? 5e5 : 0) + count * 18 + geom.radius * 10;
+        label.material.opacity = label.userData.baseOpacity * app.mapFade;
+        label.material.color.set(selected ? 0xfacc15 : 0xffffff);
+      }
+    }
+
+    function updateGeoHeights() {
+      const d = app.domains;
+      for (const district of app.districts) {
+        const depth = stateDepthFor(district.state);
+        let norm;
+        if (app.heightMode === 'enrollment') {
+          norm = clamp(
+            (Math.log10(Math.max(10, district.enroll)) - Math.log10(30)) /
+            (Math.log10(300000) - Math.log10(30)),
+            0, 1
+          );
+        } else {
+          norm = district.spend == null
+            ? 0
+            : clamp((district.spend - d.depthMin) / Math.max(1, d.depthMax - d.depthMin), 0, 1);
+        }
+        district.heightNorm = norm;
+        district.geoY = depth + 0.72 + norm * 2.65;
+      }
+    }
+
+    function updatePointAppearance() {
+      if (!points) return;
+      const colors = colorAttribute.array;
+      const sizes = sizeAttribute.array;
+      const alphas = alphaAttribute.array;
+
+      for (const district of app.districts) {
+        const i = district.idx;
+        let color = INACTIVE_COLOR;
+        let size = district.sizeBase * 0.55;
+        let alpha = 0.012;
+
+        if (district.active) {
+          if (app.colorMode === 'spending') {
+            color = QUARTILE_COLORS[clamp(district.quartile - 1, 0, 3)];
+          } else {
+            const value = app.colorMode === 'roi' ? district.roi : district.prof;
+            color = value == null ? new THREE.Color(0x64748b) : metricColor(value, app.colorMode);
+          }
+          const visible = district.lod !== false;
+          size = district.sizeBase * (0.90 + district.quartile * 0.12) * (visible ? 1 : 0.45);
+          alpha = visible ? 0.75 : 0.022;
+          if (district.idx === app.topRoiIdx) {
+            color = TOP_ROI_COLOR.clone();
+            size *= 1.20;
+            alpha = visible ? 0.95 : 0.05;
+          }
+        }
+
+        colors[i * 3] = color.r;
+        colors[i * 3 + 1] = color.g;
+        colors[i * 3 + 2] = color.b;
+        sizes[i] = size;
+        alphas[i] = alpha;
+      }
+
+      colorAttribute.needsUpdate = true;
+      sizeAttribute.needsUpdate = true;
+      alphaAttribute.needsUpdate = true;
+    }
+
+    function refreshPointPositions() {
+      if (!points) return;
+      const arr = positionAttribute.array;
+      const t = app.modeProgress;
+      const count = app.districts.length;
+
+      for (let i = 0; i < count; i++) {
+        const district = app.districts[i];
+        arr[i * 3] = lerp(district.geoX, district.scatter.x, t);
+        arr[i * 3 + 1] = lerp(district.geoY, district.scatter.y, t);
+        arr[i * 3 + 2] = lerp(district.geoZ, district.scatter.z, t);
+      }
+      positionAttribute.needsUpdate = true;
+    }
+
+    function updateMapFade(fade) {
+      app.mapFade = clamp(fade, 0, 1);
+      for (const [, geom] of app.stateGeoms) {
+        const base = geom.baseOpacity;
+        for (const mesh of geom.meshes) {
+          mesh.userData.topMaterial.opacity = base * app.mapFade;
+          mesh.userData.sideMaterial.opacity = base * 0.78 * app.mapFade;
+        }
+        for (const lineMaterial of geom.lineMaterials) {
+          lineMaterial.opacity = 0.30 * app.mapFade;
+        }
+        geom.label.material.opacity = geom.label.userData.baseOpacity * app.mapFade;
+      }
+      stateMeshGroup.visible = app.mapFade > 0.015;
+      stateLabelGroup.visible = app.mapFade > 0.015 && app.showStateLabels;
+    }
+
+    function updateKpis(active) {
+      let spendSum = 0, spendN = 0;
+      let shareSum = 0, shareN = 0;
+      let profSum = 0, profN = 0;
+
+      for (const district of active) {
+        if (district.spend != null) { spendSum += district.spend; spendN++; }
+        if (district.share != null) { shareSum += district.share; shareN++; }
+        if (district.prof != null) { profSum += district.prof; profN++; }
+      }
+
+      kpiDistricts.textContent = active.length.toLocaleString('en-US');
+      kpiDistrictsSub.textContent = `of ${app.districts.length.toLocaleString('en-US')} loaded`;
+      kpiSpending.textContent = spendN ? fmtMoney(spendSum / spendN) : '—';
+      kpiShare.textContent = shareN ? fmtPct(shareSum / shareN, 1) : '—';
+      kpiProf.textContent = profN ? fmtPct(profSum / profN, 1) : '—';
+    }
+
+    function updateBeaconVisibility() {
+      if (!topBeacon) return;
+      topBeacon.visible = app.topRoiIdx >= 0;
+    }
+
+    /* ================================================================== */
+    /* Insights, comparison, table, onboarding, cinema                    */
+    /* ================================================================== */
+
+    let toastTimer = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('visible'), 2200);
+    }
+
+    function markUnavailableStates() {
+      const available = new Set(app.districts.map(district => district.state));
+      for (const option of stateSelect.options) {
+        if (option.value === 'ALL') continue;
+        const hasData = available.has(option.value);
+        option.textContent = hasData ? option.value : `${option.value} (no data)`;
+        option.disabled = !hasData;
+      }
+      if (stateSelect.value !== 'ALL' && !available.has(stateSelect.value)) {
+        stateSelect.value = 'ALL';
+        app.filters.state = 'ALL';
+      }
+    }
+
+    function openHelp() {
+      helpBackdrop.classList.add('open');
+      helpModal.classList.add('open');
+    }
+
+    function closeHelp() {
+      helpBackdrop.classList.remove('open');
+      helpModal.classList.remove('open');
+    }
+
+    function showOnboarding(force = false) {
+      if (app.onboardingSeen && !force) return;
+      onboarding.classList.add('open');
+    }
+
+    function closeOnboarding() {
+      if (onboardingHide.checked) {
+        localStorage.setItem('obs-onboarding', '1');
+        app.onboardingSeen = true;
+      }
+      onboarding.classList.remove('open');
+    }
+
+    function enterCinema() {
+      app.cinema = true;
+      document.body.classList.add('cinematic');
+      closeHelp();
+      closeRoi();
+      closeTable();
+      closeCompare();
+      closeSubjects();
+      onboarding.classList.remove('open');
+    }
+
+    function exitCinema() {
+      app.cinema = false;
+      document.body.classList.remove('cinematic');
+    }
+
+    function openRoi() {
+      closeSubjects();
+      closeTable();
+      app.roiOpen = true;
+      roiBackdrop.classList.add('open');
+      roiDrawer.classList.add('open');
+      renderRoiLeaders();
+    }
+
+    function closeRoi() {
+      app.roiOpen = false;
+      roiBackdrop.classList.remove('open');
+      roiDrawer.classList.remove('open');
+    }
+
+    function renderRoiLeaders() {
+      const leaders = app.active
+        .filter(district => district.roi != null)
+        .sort((a, b) => b.roi - a.roi || a.idx - b.idx)
+        .slice(0, 10);
+
+      roiMeta.textContent = `${leaders.length} of ${app.active.length.toLocaleString('en-US')} active · points per $1,000/pupil · excludes <$500 spend / <50 students`;
+      if (!leaders.length) {
+        roiList.innerHTML = '<div style="color:var(--text-muted);font-size:.72rem;padding:12px;">No ROI-ranked districts match the current filters.</div>';
+        return;
+      }
+
+      roiList.innerHTML = leaders.map((district, index) => `
+        <div class="roi-row" data-idx="${district.idx}">
+          <div class="roi-rank">#${index + 1}</div>
+          <div>
+            <div class="roi-name">${esc(district.district_name)}</div>
+            <div class="roi-meta">${esc(district.state)} · ${fmtMoney(district.spend)}/pupil · ${fmtPct(district.prof)} prof</div>
+          </div>
+          <div>
+            <div class="roi-score">${fmtScore(district.roi)}</div>
+            <div class="roi-actions"><button type="button" data-compare="${district.idx}">+ Compare</button></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openTable() {
+      closeSubjects();
+      closeRoi();
+      app.tableOpen = true;
+      tableBackdrop.classList.add('open');
+      tableDrawer.classList.add('open');
+      renderTable();
+    }
+
+    function closeTable() {
+      app.tableOpen = false;
+      tableBackdrop.classList.remove('open');
+      tableDrawer.classList.remove('open');
+    }
+
+    function tableSortValue(district, key) {
+      if (key === 'name') return district.district_name || '';
+      if (key === 'state') return district.state || '';
+      if (key === 'quartile') return district.quartile;
+      return district[key];
+    }
+
+    function renderTable() {
+      const { key, dir } = app.tableSort;
+      const multiplier = dir === 'asc' ? 1 : -1;
+      const list = app.active.slice().sort((a, b) => {
+        const av = tableSortValue(a, key);
+        const bv = tableSortValue(b, key);
+        if (av == null && bv == null) return a.idx - b.idx;
+        if (av == null) return 1;
+        if (bv == null) return -1;
+        if (typeof av === 'string') return av.localeCompare(bv) * multiplier;
+        return (av - bv) * multiplier || a.idx - b.idx;
+      });
+
+      const top = list.slice(0, 300);
+      const labels = {
+        name: 'district', state: 'state', enroll: 'enrollment', spend: 'spending',
+        share: 'classroom share', prof: 'proficiency', roi: 'ROI', quartile: 'spending quartile'
+      };
+      tableMeta.textContent = `Showing ${top.length.toLocaleString('en-US')} of ${list.length.toLocaleString('en-US')} active · sorted by ${labels[key] || key}`;
+
+      document.querySelectorAll('#table-drawer th.sortable').forEach(th => {
+        const arrow = th.querySelector('.sort-arrow');
+        if (arrow) arrow.textContent = th.dataset.sort === key ? (dir === 'asc' ? '▲' : '▼') : '';
+      });
+
+      if (!top.length) {
+        tableBody.innerHTML = '<tr><td colspan="8" style="color:var(--text-muted)">No districts match the current filters.</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = top.map(district => `
+        <tr data-idx="${district.idx}">
+          <td class="name">${esc(district.district_name)}</td>
+          <td>${esc(district.state)}</td>
+          <td class="num" style="text-align:right">${fmtInt(district.enroll)}</td>
+          <td class="num" style="text-align:right">${fmtMoney(district.spend)}</td>
+          <td class="num" style="text-align:right">${fmtPct(district.share)}</td>
+          <td class="num" style="text-align:right">${fmtPct(district.prof)}</td>
+          <td class="num" style="text-align:right">${fmtScore(district.roi)}</td>
+          <td style="text-align:right"><span class="mini-tag q${district.quartile}">Q${district.quartile}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleCompare(idx) {
+      if (!app.districts[idx]) return;
+      const existing = app.compareIds.indexOf(idx);
+      if (existing >= 0) {
+        app.compareIds.splice(existing, 1);
+      } else {
+        app.compareIds.push(idx);
+        if (app.compareIds.length > 2) app.compareIds.shift();
+      }
+      renderCompareTray();
+      showToast(app.compareIds.length === 2
+        ? 'Two districts pinned — Compare is ready'
+        : 'Pinned to comparison');
+    }
+
+    function renderCompareTray() {
+      if (!app.compareIds.length) {
+        compareTray.classList.remove('visible');
+        compareChips.innerHTML = '';
+        return;
+      }
+      compareTray.classList.add('visible');
+      compareChips.innerHTML = app.compareIds.map(idx => {
+        const district = app.districts[idx];
+        return `<span class="compare-chip"><span>${esc(district.district_name)} (${esc(district.state)})</span><button type="button" data-remove="${idx}" aria-label="Remove from comparison">×</button></span>`;
+      }).join('');
+      compareOpen.disabled = app.compareIds.length < 2;
+      compareOpen.style.opacity = app.compareIds.length < 2 ? '0.45' : '1';
+    }
+
+    function clearCompare() {
+      app.compareIds = [];
+      renderCompareTray();
+      closeCompare();
+    }
+
+    function compareCell(label, value) {
+      return `<div class="compare-row"><span>${label}</span><span>${value}</span></div>`;
+    }
+
+    function compareColumn(district) {
+      return `
+        <div class="compare-col">
+          <span class="state-chip">${esc(district.state)}</span>
+          <h3>${esc(district.district_name)}</h3>
+          ${compareCell('Enrollment', fmtInt(district.enroll))}
+          ${compareCell('$/Pupil', fmtMoney(district.spend))}
+          ${compareCell('Classroom share', fmtPct(district.share))}
+          ${compareCell('Proficiency', fmtPct(district.prof))}
+          ${compareCell('Math', fmtPct(district.math))}
+          ${compareCell('ELA', fmtPct(district.ela))}
+          ${compareCell('Spending quartile', `Q${district.quartile}`)}
+          ${compareCell('ROI score', fmtScore(district.roi))}
+          ${compareCell('ROI rank', district.roiRank == null ? '—' : '#' + district.roiRank)}
+        </div>
+      `;
+    }
+
+    function openCompare() {
+      if (app.compareIds.length < 2) {
+        showToast('Pin two districts first');
+        return;
+      }
+      const [a, b] = app.compareIds.map(idx => app.districts[idx]);
+      const profDelta = a.prof != null && b.prof != null ? b.prof - a.prof : null;
+      const spendDelta = a.spend != null && b.spend != null ? b.spend - a.spend : null;
+      const roiDelta = a.roi != null && b.roi != null ? b.roi - a.roi : null;
+      const sign = value => value == null ? '—' : (value > 0 ? '+' : '') + value.toFixed(1);
+      const signMoney = value => value == null ? '—' : (value > 0 ? '+' : '-') + '$' + Math.abs(Math.round(value)).toLocaleString('en-US');
+      compareContent.innerHTML = `
+        <div class="compare-grid">${compareColumn(a)}${compareColumn(b)}</div>
+        <div class="compare-delta">
+          ${esc(b.district_name)} versus ${esc(a.district_name)}:
+          proficiency ${sign(profDelta)} pts · spending ${signMoney(spendDelta)}/pupil · ROI ${sign(roiDelta)}.
+        </div>
+      `;
+      compareBackdrop.classList.add('open');
+      compareModal.classList.add('open');
+    }
+
+    function closeCompare() {
+      compareBackdrop.classList.remove('open');
+      compareModal.classList.remove('open');
+    }
+
+    /* ================================================================== */
+    /* Camera & mode transitions                                          */
+    /* ================================================================== */
+
+    function flyCamera(position, target, duration = 1100) {
+      camTween = {
+        fromPos: camera.position.clone(),
+        toPos: position.clone(),
+        fromTarget: controls.target.clone(),
+        toTarget: target.clone(),
+        start: nowMs(),
+        duration
+      };
+    }
+
+    function flyToState(abbr, fromTour = false) {
+      const geom = app.stateGeoms.get(abbr);
+      if (!geom) {
+        flyCamera(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 1200);
+        return;
+      }
+      const distance = Math.max(30, geom.radius * 4.6);
+      const target = new THREE.Vector3(geom.center.x, geom.depth * 0.35 + 1.0, geom.center.z);
+      const position = new THREE.Vector3(
+        geom.center.x,
+        geom.depth + distance * 0.78,
+        geom.center.z + distance * 0.78
+      );
+      flyCamera(position, target, fromTour ? 1750 : 1250);
+    }
+
+    function flyToDistrict(idx) {
+      const district = app.districts[idx];
+      if (!district) return;
+      const target = app.mode === 'scatter'
+        ? district.scatter.clone()
+        : new THREE.Vector3(district.geoX, district.geoY, district.geoZ);
+      const offset = app.mode === 'scatter'
+        ? new THREE.Vector3(17, 13, 22)
+        : new THREE.Vector3(13, 11, 18);
+      flyCamera(target.clone().add(offset), target, 1150);
+    }
+
+    function setMode(mode) {
+      if (mode !== 'geo' && mode !== 'scatter') return;
+      if (mode === app.mode) return;
+
+      stopTour('mode');
+      app.mode = mode;
+      const from = app.modeProgress;
+      const to = mode === 'scatter' ? 1 : 0;
+      app.modeTween = { from, to, start: nowMs(), duration: 1250 };
+
+      axesGroup.visible = true;
+
+      if (mode === 'scatter') {
+        flyCamera(SCATTER_CAM_POS, SCATTER_CAM_TARGET, 1350);
+      } else if (app.filters.state !== 'ALL') {
+        flyToState(app.filters.state);
+      } else {
+        flyCamera(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 1350);
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(button => {
+        const active = button.dataset.mode === mode;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      computeLodState();
+      updatePointAppearance();
+      updateLegend();
+      hideTooltip();
+    }
+
+    function resetCamera() {
+      if (app.mode === 'scatter') {
+        flyCamera(SCATTER_CAM_POS, SCATTER_CAM_TARGET, 1000);
+      } else if (app.filters.state !== 'ALL') {
+        flyToState(app.filters.state);
+      } else {
+        flyCamera(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 1000);
+      }
+    }
+
+    /* ================================================================== */
+    /* Tour                                                               */
+    /* ================================================================== */
+
+    function tourCandidates() {
+      return [...app.stateStats.entries()]
+        .filter(([, record]) => record.count > 0)
+        .map(([abbr, record]) => ({ abbr, count: record.count }))
+        .sort((a, b) => b.count - a.count);
+    }
+
+    function spotlightNext() {
+      const candidates = tourCandidates();
+      if (!candidates.length) return;
+      app.tourIndex = (app.tourIndex + 1) % candidates.length;
+      const abbr = candidates[app.tourIndex].abbr;
+      const geom = app.stateGeoms.get(abbr);
+      app.spotlight = abbr;
+      app.tourLastSwitch = nowMs();
+
+      if (geom) {
+        flyToState(abbr, true);
+        tourRing.position.set(geom.center.x, geom.depth + 0.55, geom.center.z);
+        tourRing.scale.setScalar(Math.max(2.4, geom.radius * 1.3));
+        tourRing.visible = true;
+      }
+
+      const record = app.stateStats.get(abbr);
+      tourText.textContent = `AUTO TOUR · SPOTLIGHT ${abbr} · ${record ? record.count : 0} DISTRICTS`;
+      updateStateVisuals();
+    }
+
+    function startTour() {
+      if (app.tourActive) { stopTour('toggle'); return; }
+      const wasScatter = app.mode !== 'geo';
+      if (wasScatter) setMode('geo');
+      if (app.filters.state !== 'ALL') {
+        stateSelect.value = 'ALL';
+        app.filters.state = 'ALL';
+        applyFilters();
+      }
+
+      app.tourActive = true;
+      app.tourIndex = -1;
+      app.tourLastSwitch = nowMs();
+      app.spotlight = null;
+
+      controls.autoRotate = true;
+      controls.autoRotateSpeed = 0.8;
+      tourBtn.classList.add('tour-on');
+      tourBtnIcon.textContent = '■';
+      tourBtnLabel.textContent = 'Stop Demo Orbit';
+      tourBanner.classList.add('visible');
+      tourText.textContent = 'AUTO TOUR · INITIALIZING ORBIT';
+
+      setTimeout(() => {
+        if (app.tourActive) spotlightNext();
+      }, wasScatter ? 1750 : 950);
+    }
+
+    function stopTour(reason = 'stop') {
+      if (!app.tourActive) return;
+      app.tourActive = false;
+      app.spotlight = null;
+      controls.autoRotate = false;
+      tourRing.visible = false;
+      tourBtn.classList.remove('tour-on');
+      tourBtnIcon.textContent = '▶';
+      tourBtnLabel.textContent = 'Play Demo Orbit';
+      tourBanner.classList.remove('visible');
+      updateStateVisuals();
+    }
+
+    /* ================================================================== */
+    /* Tooltip / picking                                                  */
+    /* ================================================================== */
+
+    function hideTooltip() {
+      tooltip.style.display = 'none';
+    }
+
+    function positionTooltip(x, y) {
+      tooltip.style.display = 'block';
+      const rect = tooltip.getBoundingClientRect();
+      let left = x + 16;
+      let top = y + 16;
+      if (left + rect.width > window.innerWidth - 12) left = x - rect.width - 16;
+      if (top + rect.height > window.innerHeight - 12) top = y - rect.height - 16;
+      tooltip.style.left = `${Math.max(8, left)}px`;
+      tooltip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function showDistrictTooltip(idx, x, y) {
+      const district = app.districts[idx];
+      if (!district) return;
+      const stateAvg = stateAverages(district.state);
+      const profDelta = stateAvg && stateAvg.prof != null && district.prof != null
+        ? district.prof - stateAvg.prof
+        : null;
+      const deltaText = profDelta == null
+        ? '—'
+        : `${profDelta > 0 ? '+' : ''}${profDelta.toFixed(1)} pts vs ${district.state} avg`;
+      tooltip.innerHTML = `
+        <h4>${esc(district.district_name)}<span class="tip-state">${esc(district.state)}</span></h4>
+        <div class="t-row"><span>Enrollment</span><span>${fmtInt(district.enroll)}</span></div>
+        <div class="t-row"><span>$/Pupil Spend</span><span>${fmtMoney(district.spend)} <span class="ctx-inline">p${district.spendPct ?? '—'}</span></span></div>
+        <div class="t-row"><span>Classroom Share</span><span>${fmtPct(district.share)}</span></div>
+        <div class="t-row"><span>Proficiency</span><span>${fmtPct(district.prof)}</span></div>
+        <div class="t-row"><span>State context</span><span>${deltaText}</span></div>
+        <div class="t-row"><span>Spending Quartile</span><span>Q${district.quartile}</span></div>
+        <div class="t-row"><span>ROI Rank</span><span>${district.roiRank == null ? '—' : '#' + district.roiRank} <span class="ctx-inline">p${district.roiPct ?? '—'}</span></span></div>
+        <div class="t-row"><span>ROI Score</span><span>${fmtScore(district.roi)}</span></div>
+        ${district.active ? '' : '<div class="t-note">Outside the current filter — search or relax filters to pin it.</div>'}
+      `;
+      positionTooltip(x, y);
+    }
+
+    function showStateTooltip(abbr, x, y) {
+      const geom = app.stateGeoms.get(abbr);
+      if (!geom) return;
+      const record = app.stateStats.get(abbr);
+      const avgSpend = record && record.spendN ? record.spendSum / record.spendN : null;
+      const avgShare = record && record.shareN ? record.shareSum / record.shareN : null;
+      const avgProf = record && record.profN ? record.profSum / record.profN : null;
+      const avgRoi = record && record.roiN ? record.roiSum / record.roiN : null;
+      tooltip.innerHTML = `
+        <h4>${esc(abbr)}<span class="tip-state">${record ? record.count + ' districts' : 'no data'}</span></h4>
+        <div class="t-row"><span>Avg $/Pupil</span><span>${fmtMoney(avgSpend)}</span></div>
+        <div class="t-row"><span>Classroom Share</span><span>${fmtPct(avgShare)}</span></div>
+        <div class="t-row"><span>Avg Proficiency</span><span>${fmtPct(avgProf)}</span></div>
+        <div class="t-row"><span>Avg ROI</span><span>${fmtScore(avgRoi)}</span></div>
+        <div class="t-row"><span>Students</span><span>${fmtInt(record ? record.students : null)}</span></div>
+        <div class="t-note">Click to drill into ${esc(abbr)}</div>
+      `;
+      positionTooltip(x, y);
+    }
+
+    function pickDistrict(clientX, clientY) {
+      if (!points || !app.active.length) return -1;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      const radiusPx = 18;
+      const radiusSq = radiusPx * radiusPx;
+      let best = -1;
+      let bestDistance = radiusSq;
+
+      for (const district of app.active) {
+        const i = district.idx;
+        tmpVector.set(
+          positionAttribute.array[i * 3],
+          positionAttribute.array[i * 3 + 1],
+          positionAttribute.array[i * 3 + 2]
+        ).project(camera);
+        if (tmpVector.z < -1 || tmpVector.z > 1) continue;
+        const sx = (tmpVector.x * 0.5 + 0.5) * rect.width;
+        const sy = (-tmpVector.y * 0.5 + 0.5) * rect.height;
+        const dx = sx - localX;
+        const dy = sy - localY;
+        const distance = dx * dx + dy * dy;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = i;
+        }
+      }
+      return best;
+    }
+
+    function pickState(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      ndcMouse.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      ndcMouse.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(ndcMouse, camera);
+      const hits = raycaster.intersectObjects(app.stateMeshes, false);
+      if (!hits.length) return null;
+      return hits[0].object.userData.abbr || null;
+    }
+
+    function processHover(timestamp) {
+      if (!app.pointer.dirty || !app.pointer.inside) return;
+      if (timestamp - app.lastHoverAt < 34) return;
+      app.pointer.dirty = false;
+      app.lastHoverAt = timestamp;
+
+      const x = app.pointer.x;
+      const y = app.pointer.y;
+      const districtIdx = pickDistrict(x, y);
+
+      if (districtIdx >= 0) {
+        app.hoverIdx = districtIdx;
+        renderer.domElement.style.cursor = 'pointer';
+        showDistrictTooltip(districtIdx, x, y);
+        return;
+      }
+
+      app.hoverIdx = -1;
+      const abbr = app.modeProgress < 0.2 ? pickState(x, y) : null;
+      if (abbr) {
+        renderer.domElement.style.cursor = 'pointer';
+        showStateTooltip(abbr, x, y);
+      } else {
+        renderer.domElement.style.cursor = 'grab';
+        hideTooltip();
+      }
+    }
+
+    /* ================================================================== */
+    /* District card / search                                             */
+    /* ================================================================== */
+
+    function updateDistrictCard(idx) {
+      const district = app.districts[idx];
+      if (!district) return;
+
+      document.getElementById('dc-state').textContent = district.state;
+      document.getElementById('dc-name').textContent = district.district_name;
+      document.getElementById('dc-enroll').textContent = fmtInt(district.enroll);
+      document.getElementById('dc-spend').textContent = fmtMoney(district.spend);
+      document.getElementById('dc-share').textContent = fmtPct(district.share);
+      document.getElementById('dc-prof').textContent = fmtPct(district.prof);
+      document.getElementById('dc-math').textContent = fmtPct(district.math);
+      document.getElementById('dc-ela').textContent = fmtPct(district.ela);
+      document.getElementById('dc-leaid').textContent = district.leaid || '—';
+      document.getElementById('dc-roi-rank').textContent = district.roiRank == null ? '—' : '#' + district.roiRank;
+      document.getElementById('dc-roi').textContent = fmtScore(district.roi);
+
+      const quartile = document.getElementById('dc-quartile');
+      quartile.textContent = `Q${district.quartile}`;
+      quartile.style.color = QUARTILE_HEX[clamp(district.quartile - 1, 0, 3)];
+
+      const stateAvg = stateAverages(district.state);
+      const profDelta = stateAvg && stateAvg.prof != null && district.prof != null
+        ? district.prof - stateAvg.prof
+        : null;
+      document.getElementById('dc-spend-ctx').textContent = `national p${district.spendPct ?? '—'}`;
+      document.getElementById('dc-prof-ctx').textContent = profDelta == null
+        ? 'state average unavailable'
+        : `${profDelta > 0 ? '+' : ''}${profDelta.toFixed(1)} pts vs ${district.state} avg`;
+      document.getElementById('dc-prof-ctx').className = `ctx ${profDelta != null ? (profDelta >= 0 ? 'good' : 'bad') : ''}`;
+      document.getElementById('dc-roi-ctx').textContent = district.roiRank == null
+        ? 'no usable score pair'
+        : `top ${Math.max(1, 100 - (district.roiPct ?? 0))}% · p${district.roiPct ?? '—'}`;
+
+      dcCompare.textContent = app.compareIds.includes(idx) ? 'Remove from Compare' : 'Pin to Compare';
+
+      const note = document.getElementById('dc-note');
+      if (district.active) {
+        note.classList.remove('visible');
+        note.textContent = '';
+      } else {
+        note.classList.add('visible');
+        note.textContent = 'This district is outside the current state / enrollment filter. Focus it to relax the filters.';
+      }
+
+      districtCard.classList.add('visible');
+    }
+
+    function selectDistrict(idx, fly = false) {
+      if (!app.districts[idx]) return;
+      app.selectedIdx = idx;
+      updateDistrictCard(idx);
+      if (fly) flyToDistrict(idx);
+    }
+
+    function clearSelection() {
+      app.selectedIdx = -1;
+      districtCard.classList.remove('visible');
+      if (selectionRing) selectionRing.visible = false;
+    }
+
+    function revealDistrict(district) {
+      let changed = false;
+      if (app.filters.state !== 'ALL' && app.filters.state !== district.state) {
+        stateSelect.value = 'ALL';
+        app.filters.state = 'ALL';
+        changed = true;
+      }
+      if (district.enroll < app.filters.minEnrollment) {
+        enrollSlider.value = '0';
+        enrollValue.textContent = '0';
+        app.filters.minEnrollment = 0;
+        changed = true;
+      }
+      if (app.filters.excludeSuppressed && district.prof == null) {
+        suppressToggle.checked = false;
+        app.filters.excludeSuppressed = false;
+        changed = true;
+      }
+      if (changed) applyFilters();
+    }
+
+    function renderSearch(query) {
+      const q = query.trim().toLowerCase();
+      app.searchResults = [];
+      app.searchCursor = -1;
+
+      if (!q) {
+        searchResults.classList.remove('open');
+        searchInput.setAttribute('aria-expanded', 'false');
+        return;
+      }
+
+      const scored = [];
+      for (const district of app.searchIndex) {
+        const name = (district.district_name || '').toLowerCase();
+        let score = 99;
+        if (name.startsWith(q)) score = 0;
+        else if (name.split(/\s+/).some(word => word.startsWith(q))) score = 1;
+        else if (name.includes(q)) score = 2;
+        else if ((district.state || '').toLowerCase() === q) score = 3;
+        if (score < 99) scored.push({ district, score });
+      }
+
+      scored.sort((a, b) => a.score - b.score || a.district.district_name.localeCompare(b.district.district_name));
+      app.searchResults = scored.slice(0, 9).map(item => item.district);
+
+      if (!app.searchResults.length) {
+        searchResults.innerHTML = '<div class="search-item" style="cursor:default;color:var(--text-muted)">No districts match that search.</div>';
+      } else {
+        searchResults.innerHTML = app.searchResults.map((district, index) => `
+          <button class="search-item" type="button" data-index="${index}" role="option">
+            <span class="si-name">${esc(district.district_name)}</span>
+            <span class="si-meta">${esc(district.state)} · ${fmtMoney(district.spend)}/pupil · ${fmtInt(district.enroll)} students</span>
+          </button>
+        `).join('');
+      }
+
+      searchResults.classList.add('open');
+      searchInput.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeSearch() {
+      searchResults.classList.remove('open');
+      searchInput.setAttribute('aria-expanded', 'false');
+      app.searchCursor = -1;
+    }
+
+    function chooseSearchResult(index) {
+      const district = app.searchResults[index];
+      if (!district) return;
+      closeSearch();
+      searchInput.blur();
+      revealDistrict(district);
+      selectDistrict(district.idx, true);
+    }
+
+    /* ================================================================== */
+    /* Subject drawer                                                     */
+    /* ================================================================== */
+
+    function openSubjects() {
+      closeRoi();
+      closeTable();
+      subjectsDrawer.classList.add('open');
+      drawerBackdrop.classList.add('open');
+      if (app.subjectsLoaded) return;
+      loadSubjects();
+    }
+
+    function closeSubjects() {
+      subjectsDrawer.classList.remove('open');
+      drawerBackdrop.classList.remove('open');
+    }
+
+    async function loadSubjects() {
+      subjectsBody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted)">Loading queries_subjects.sql…</td></tr>';
+      try {
+        const response = await fetch('/api/subjects?limit=120', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const payload = await response.json();
+        const rows = Array.isArray(payload.rows) ? payload.rows : [];
+        app.subjectsLoaded = true;
+        subjectsMeta.textContent = `${rows.length} rows · queries_subjects.sql · live`;
+
+        if (!rows.length) {
+          subjectsBody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted)">No subject rows returned.</td></tr>';
+          return;
+        }
+
+        subjectsBody.innerHTML = rows.map(row => {
+          const fips = String(row.state_fips || '').padStart(2, '0');
+          const state = FIPS_TO_ABBR[fips] || fips;
+          const subject = row.subject === 'Mathematics' ? 'MATH'
+            : row.subject === 'English Language Arts' ? 'ELA'
+            : (row.subject || '—');
+          const tier = row.performance_category || `Q${row.performance_quartile ?? '—'}`;
+          const tierClass = `tier-${clamp(row.performance_quartile || 1, 1, 4)}`;
+          return `
+            <tr>
+              <td>${esc(row.district_name || '—')}</td>
+              <td>${esc(state)}</td>
+              <td>${esc(subject)}</td>
+              <td class="num">${row.proficiency_rate == null ? '—' : Number(row.proficiency_rate).toFixed(1)}</td>
+              <td><span class="tier ${tierClass}">${esc(tier)}</span></td>
+            </tr>
+          `;
+        }).join('');
+      } catch (error) {
+        subjectsMeta.textContent = 'queries_subjects.sql · error';
+        subjectsBody.innerHTML = `<tr><td colspan="5" style="color:var(--coral)">Unable to load subject splits: ${esc(error.message)}</td></tr>`;
+      }
+    }
+
+    /* ================================================================== */
+    /* State labels                                                       */
+    /* ================================================================== */
+
+    function updateLabelVisibility() {
+      if (!app.showStateLabels || app.mapFade < 0.22 || app.modeProgress > 0.18) {
+        for (const [, geom] of app.stateGeoms) geom.label.visible = false;
+        return;
+      }
+
+      const width = renderer.domElement.clientWidth;
+      const height = renderer.domElement.clientHeight;
+      const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const items = [];
+
+      for (const [abbr, geom] of app.stateGeoms) {
+        const label = geom.label;
+        label.getWorldPosition(tmpVector);
+        tmpVector.project(camera);
+        if (tmpVector.z < -1 || tmpVector.z > 1) { label.visible = false; continue; }
+
+        const sx = (tmpVector.x * 0.5 + 0.5) * width;
+        const sy = (-tmpVector.y * 0.5 + 0.5) * height;
+        const distance = camera.position.distanceTo(label.position);
+        const selected = app.filters.state === abbr || app.spotlight === abbr;
+        const targetPx = selected ? 32 : 24;
+        const aspect = label.userData.aspect || 2;
+        // Keep labels at a constant screen size instead of letting them
+        // balloon as the camera flies into a state or district.
+        const worldHeight = (2 * Math.max(0.001, distance) * tan) * (targetPx / height);
+        label.scale.set(worldHeight * aspect, worldHeight, 1);
+        const screenHeight = targetPx;
+        const screenWidth = targetPx * aspect;
+        const priority = label.userData.priority + (selected ? 1e6 : 0);
+
+        items.push({ label, sx, sy, w: screenWidth, h: screenHeight, priority });
+      }
+
+      items.sort((a, b) => b.priority - a.priority);
+      const accepted = [];
+
+      for (const item of items) {
+        if (item.sx < -item.w || item.sx > width + item.w || item.sy < -item.h || item.sy > height + item.h) {
+          item.label.visible = false;
+          continue;
+        }
+        const box = {
+          x: item.sx - item.w / 2 - 3,
+          y: item.sy - item.h / 2 - 2,
+          w: item.w + 6,
+          h: item.h + 4
+        };
+        const overlap = accepted.some(other =>
+          !(box.x + box.w < other.x || other.x + other.w < box.x ||
+            box.y + box.h < other.y || other.y + other.h < box.y)
+        );
+        if (overlap) {
+          item.label.visible = false;
+          continue;
+        }
+        item.label.visible = true;
+        accepted.push(box);
+      }
+    }
+
+    /* ================================================================== */
+    /* Overlay animation                                                  */
+    /* ================================================================== */
+
+    function updateOverlayPositions(timestamp) {
+      if (!points) return;
+      const pos = positionAttribute.array;
+
+      if (app.topRoiIdx >= 0) {
+        const i = app.topRoiIdx;
+        topBeacon.position.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+        topBeacon.visible = true;
+        const pulse = 1 + 0.11 * Math.sin(timestamp * 0.0042);
+        const [ring1, ring2] = topBeacon.userData.rings;
+        ring1.scale.setScalar(pulse);
+        ring2.scale.setScalar(1 + 0.07 * Math.sin(timestamp * 0.003 + 1.2));
+        ring1.material.opacity = 0.62 + 0.30 * Math.sin(timestamp * 0.0042);
+        topBeacon.userData.beam.material.opacity = 0.26 + 0.16 * Math.sin(timestamp * 0.0035);
+      } else {
+        topBeacon.visible = false;
+      }
+
+      if (app.selectedIdx >= 0) {
+        const i = app.selectedIdx;
+        selectionRing.position.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+        selectionRing.visible = true;
+        const pulse = 1 + 0.08 * Math.sin(timestamp * 0.005);
+        selectionRing.children[0].scale.setScalar(pulse);
+        selectionRing.children[1].scale.setScalar(1.08 + 0.05 * Math.sin(timestamp * 0.0035 + 0.8));
+      } else {
+        selectionRing.visible = false;
+      }
+
+      if (app.hoverIdx >= 0) {
+        const i = app.hoverIdx;
+        hoverRing.position.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+        hoverRing.visible = true;
+        hoverRing.children[0].scale.setScalar(1 + 0.16 * Math.sin(timestamp * 0.007));
+      } else {
+        hoverRing.visible = false;
+      }
+
+      if (tourRing.visible) {
+        tourRing.material.opacity = 0.42 + 0.22 * Math.sin(timestamp * 0.0035);
+      }
+    }
+
+    /* ================================================================== */
+    /* Events                                                             */
+    /* ================================================================== */
+
+    function populateStateSelect() {
+      const fragment = document.createDocumentFragment();
+      for (const abbr of STATE_ABBRS) {
+        const option = document.createElement('option');
+        option.value = abbr;
+        option.textContent = abbr;
+        fragment.appendChild(option);
+      }
+      stateSelect.appendChild(fragment);
+    }
+
+    function bindEvents() {
+      populateStateSelect();
+      colorblindToggle.checked = app.colorblind;
+      labelsToggle.checked = app.showStateLabels;
+
+      document.querySelectorAll('.mode-btn').forEach(button => {
+        button.addEventListener('click', () => setMode(button.dataset.mode));
+      });
+
+      colorModeSelect.addEventListener('change', () => {
+        app.colorMode = colorModeSelect.value;
+        updateStateVisuals();
+        updatePointAppearance();
+        updateLegend();
+        if (app.selectedIdx >= 0) updateDistrictCard(app.selectedIdx);
+      });
+
+      heightModeSelect.addEventListener('change', () => {
+        app.heightMode = heightModeSelect.value;
+        updateStateVisuals();
+        updateGeoHeights();
+        refreshPointPositions();
+        updateLegend();
+        updateDistrictCard(app.selectedIdx >= 0 ? app.selectedIdx : -1);
+        showToast(app.heightMode === 'enrollment' ? 'Height = state enrollment' : 'Height = per-pupil spending');
+      });
+
+      labelsToggle.addEventListener('change', () => {
+        app.showStateLabels = labelsToggle.checked;
+        localStorage.setItem('obs-labels', app.showStateLabels ? '1' : '0');
+        stateLabelGroup.visible = app.showStateLabels;
+        updateLabelVisibility();
+        showToast(app.showStateLabels ? 'State labels on' : 'State labels off');
+      });
+
+      colorblindToggle.addEventListener('change', () => {
+        setPalette(colorblindToggle.checked);
+        showToast(colorblindToggle.checked ? 'Colorblind-safe palette' : 'Neon palette');
+      });
+
+      document.getElementById('clear-filters-btn').addEventListener('click', () => clearFilters(true));
+      document.getElementById('roi-btn').addEventListener('click', openRoi);
+      document.getElementById('table-btn').addEventListener('click', openTable);
+      document.getElementById('reset-btn').addEventListener('click', resetCamera);
+      document.getElementById('subjects-btn').addEventListener('click', openSubjects);
+      document.getElementById('cinema-btn').addEventListener('click', enterCinema);
+      cinemaExit.addEventListener('click', exitCinema);
+      refreshBtn.addEventListener('click', () => window.location.reload());
+      helpBtn.addEventListener('click', openHelp);
+      dataNotesBtn.addEventListener('click', openHelp);
+      helpClose.addEventListener('click', closeHelp);
+      helpBackdrop.addEventListener('click', closeHelp);
+
+      onboardingStart.addEventListener('click', closeOnboarding);
+      onboarding.addEventListener('click', event => {
+        if (event.target === onboarding) closeOnboarding();
+      });
+
+      roiClose.addEventListener('click', closeRoi);
+      roiBackdrop.addEventListener('click', closeRoi);
+      roiClearCompare.addEventListener('click', clearCompare);
+      tableClose.addEventListener('click', closeTable);
+      tableBackdrop.addEventListener('click', closeTable);
+
+      compareOpen.addEventListener('click', openCompare);
+      compareClear.addEventListener('click', clearCompare);
+      compareClose.addEventListener('click', closeCompare);
+      compareBackdrop.addEventListener('click', closeCompare);
+
+      dcCompare.addEventListener('click', () => {
+        if (app.selectedIdx >= 0) toggleCompare(app.selectedIdx);
+      });
+
+      filterChips.addEventListener('click', event => {
+        const button = event.target.closest('[data-reset]');
+        if (!button) return;
+        const type = button.dataset.reset;
+        if (type === 'state') {
+          stateSelect.value = 'ALL';
+          app.filters.state = 'ALL';
+        } else if (type === 'enroll') {
+          enrollSlider.value = '500';
+          enrollValue.textContent = '500';
+          app.filters.minEnrollment = 500;
+        } else if (type === 'suppress') {
+          suppressToggle.checked = true;
+          app.filters.excludeSuppressed = true;
+        } else if (type === 'all') {
+          clearFilters(false);
+          return;
+        }
+        applyFilters();
+      });
+
+      roiList.addEventListener('click', event => {
+        const compareButton = event.target.closest('[data-compare]');
+        if (compareButton) {
+          event.stopPropagation();
+          toggleCompare(Number(compareButton.dataset.compare));
+          return;
+        }
+        const row = event.target.closest('.roi-row');
+        if (!row) return;
+        selectDistrict(Number(row.dataset.idx), true);
+        closeRoi();
+      });
+
+      compareChips.addEventListener('click', event => {
+        const button = event.target.closest('[data-remove]');
+        if (!button) return;
+        toggleCompare(Number(button.dataset.remove));
+      });
+
+      tableBody.addEventListener('click', event => {
+        const row = event.target.closest('tr[data-idx]');
+        if (!row) return;
+        selectDistrict(Number(row.dataset.idx), true);
+        closeTable();
+      });
+
+      document.querySelectorAll('#table-drawer th.sortable').forEach(header => {
+        header.addEventListener('click', () => {
+          const key = header.dataset.sort;
+          if (app.tableSort.key === key) {
+            app.tableSort.dir = app.tableSort.dir === 'asc' ? 'desc' : 'asc';
+          } else {
+            app.tableSort.key = key;
+            app.tableSort.dir = ['name', 'state'].includes(key) ? 'asc' : 'desc';
+          }
+          renderTable();
+        });
+      });
+
+      stateSelect.addEventListener('change', () => {
+        stopTour('state');
+        app.filters.state = stateSelect.value;
+        applyFilters();
+        if (app.mode === 'geo') {
+          if (app.filters.state === 'ALL') flyCamera(DEFAULT_CAM_POS, DEFAULT_CAM_TARGET, 1100);
+          else flyToState(app.filters.state);
+        }
+      });
+
+      enrollSlider.addEventListener('input', () => {
+        enrollValue.textContent = Number(enrollSlider.value).toLocaleString('en-US');
+        app.filters.minEnrollment = Number(enrollSlider.value);
+        if (app.filterRaf) return;
+        app.filterRaf = requestAnimationFrame(() => {
+          app.filterRaf = 0;
+          applyFilters();
+        });
+      });
+
+      suppressToggle.addEventListener('change', () => {
+        app.filters.excludeSuppressed = suppressToggle.checked;
+        applyFilters();
+      });
+
+      searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+      searchInput.addEventListener('focus', () => {
+        if (searchInput.value.trim()) renderSearch(searchInput.value);
+      });
+
+      searchInput.addEventListener('keydown', event => {
+        const open = searchResults.classList.contains('open');
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          if (!open) return;
+          event.preventDefault();
+          const count = app.searchResults.length;
+          if (!count) return;
+          app.searchCursor = event.key === 'ArrowDown'
+            ? (app.searchCursor + 1) % count
+            : (app.searchCursor - 1 + count) % count;
+          [...searchResults.querySelectorAll('.search-item')].forEach((el, i) => {
+            el.classList.toggle('active', i === app.searchCursor);
+          });
+          const active = searchResults.querySelectorAll('.search-item')[app.searchCursor];
+          if (active) active.scrollIntoView({ block: 'nearest' });
+        } else if (event.key === 'Enter') {
+          event.preventDefault();
+          chooseSearchResult(app.searchCursor >= 0 ? app.searchCursor : 0);
+        } else if (event.key === 'Escape') {
+          closeSearch();
+          searchInput.blur();
+        }
+      });
+
+      searchResults.addEventListener('mousedown', event => event.preventDefault());
+      searchResults.addEventListener('click', event => {
+        const item = event.target.closest('.search-item');
+        if (!item || item.dataset.index == null) return;
+        chooseSearchResult(Number(item.dataset.index));
+      });
+
+      document.addEventListener('pointerdown', event => {
+        if (!searchWrap.contains(event.target)) closeSearch();
+      });
+
+      document.getElementById('subjects-close').addEventListener('click', closeSubjects);
+      drawerBackdrop.addEventListener('click', closeSubjects);
+
+      document.getElementById('dc-close').addEventListener('click', clearSelection);
+      document.getElementById('dc-dismiss').addEventListener('click', clearSelection);
+      document.getElementById('dc-focus').addEventListener('click', () => {
+        if (app.selectedIdx >= 0) flyToDistrict(app.selectedIdx);
+      });
+
+      tourBtn.addEventListener('click', startTour);
+
+      renderer.domElement.addEventListener('mousemove', event => {
+        app.pointer.x = event.clientX;
+        app.pointer.y = event.clientY;
+        app.pointer.inside = true;
+        app.pointer.dirty = true;
+      });
+
+      renderer.domElement.addEventListener('mouseleave', () => {
+        app.pointer.inside = false;
+        app.pointer.dirty = false;
+        app.hoverIdx = -1;
+        hideTooltip();
+        renderer.domElement.style.cursor = 'grab';
+      });
+
+      let downX = 0, downY = 0, downAt = 0;
+
+      renderer.domElement.addEventListener('pointerdown', event => {
+        downX = event.clientX;
+        downY = event.clientY;
+        downAt = nowMs();
+      });
+
+      renderer.domElement.addEventListener('pointerup', event => {
+        if (Math.hypot(event.clientX - downX, event.clientY - downY) > 6) return;
+        if (nowMs() - downAt > 700) return;
+        const districtIdx = pickDistrict(event.clientX, event.clientY);
+        if (districtIdx >= 0) {
+          selectDistrict(districtIdx, true);
+          return;
+        }
+        const abbr = app.modeProgress < 0.2 ? pickState(event.clientX, event.clientY) : null;
+        if (abbr) {
+          stateSelect.value = abbr;
+          app.filters.state = abbr;
+          applyFilters();
+          flyToState(abbr);
+        }
+      });
+
+      controls.addEventListener('start', () => {
+        camTween = null;
+        if (app.tourActive) stopTour('interaction');
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateLabelVisibility();
+      });
+
+      window.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          closeSearch();
+          closeSubjects();
+          closeHelp();
+          closeRoi();
+          closeTable();
+          closeCompare();
+          closeOnboarding();
+          exitCinema();
+          clearSelection();
+        }
+      });
+
+      document.getElementById('loader-retry').addEventListener('click', () => window.location.reload());
+    }
+
+    /* ================================================================== */
+    /* Main loop / boot                                                   */
+    /* ================================================================== */
+
+    function animate(timestamp) {
+      requestAnimationFrame(animate);
+      const now = timestamp || nowMs();
+
+      if (camTween) {
+        const progress = clamp((now - camTween.start) / camTween.duration, 0, 1);
+        const eased = easeInOutCubic(progress);
+        camera.position.lerpVectors(camTween.fromPos, camTween.toPos, eased);
+        controls.target.lerpVectors(camTween.fromTarget, camTween.toTarget, eased);
+        if (progress >= 1) camTween = null;
+      }
+
+      if (app.modeTween) {
+        const progress = clamp((now - app.modeTween.start) / app.modeTween.duration, 0, 1);
+        const eased = easeInOutCubic(progress);
+        app.modeProgress = lerp(app.modeTween.from, app.modeTween.to, eased);
+        pointsMaterial.uniforms.uScale.value = 1.0 + 0.90 * app.modeProgress;
+        refreshPointPositions();
+        updateMapFade(1 - 0.92 * app.modeProgress);
+        updateAxesOpacity(app.modeProgress);
+        if (progress >= 1) {
+          app.modeTween = null;
+          app.modeProgress = app.mode === 'scatter' ? 1 : 0;
+          pointsMaterial.uniforms.uScale.value = 1.0 + 0.90 * app.modeProgress;
+          updateMapFade(1 - 0.92 * app.modeProgress);
+          updateAxesOpacity(app.modeProgress);
+        }
+      }
+
+      if (app.tourActive && now - app.tourLastSwitch > 6800) {
+        spotlightNext();
+      }
+
+      if (app.mode === 'geo' && now - app.lastLodAt > 500) {
+        app.lastLodAt = now;
+        const distance = camera.position.distanceTo(controls.target);
+        const signature = (app.filters.state === 'ALL' && distance > 58 ? 'N' : 'L')
+          + (distance > 80 ? 'f' : distance > 58 ? 'm' : 'n');
+        if (signature !== app.lodSignature) {
+          computeLodState();
+          updatePointAppearance();
+        }
+      }
+
+      const wave = now * 0.001;
+      for (const [, geom] of app.stateGeoms) {
+        geom.label.position.y = geom.label.userData.baseY + Math.sin(wave * 1.25 + geom.label.userData.phase) * 0.11;
+      }
+
+      updateOverlayPositions(now);
+
+      if (app.pointer.dirty && app.pointer.inside) processHover(now);
+
+      if (now - app.labelCheckAt > 260) {
+        app.labelCheckAt = now;
+        updateLabelVisibility();
+      }
+
+      stars.rotation.y += 0.00012;
+      controls.update();
+      renderer.render(scene, camera);
+
+      if (!app.ready) {
+        app.ready = true;
+        loader.classList.add('hidden');
+        setTimeout(() => { loader.style.display = 'none'; }, 650);
+        if (!app.onboardingSeen) {
+          setTimeout(() => showOnboarding(), 700);
+        }
+        console.info('[Observatory] ready', window.__OBSERVATORY__.snapshot);
+      }
+    }
+
+    function setLoader(message, title) {
+      if (title) loaderTitle.textContent = title;
+      loaderSub.textContent = message;
+    }
+
+    function showError(error) {
+      console.error('[Observatory] initialization failed', error);
+      loader.classList.remove('hidden');
+      loaderTitle.textContent = 'OBSERVATORY INITIALIZATION ERROR';
+      loaderTitle.style.color = '#f43f5e';
+      loaderSub.textContent = error && error.message ? error.message : String(error);
+      loaderRetry.classList.add('visible');
+    }
+
+    async function boot() {
+      try {
+        buildOverlays();
+        bindEvents();
+
+        setLoader('Step 1/3 · Projecting U.S. state geometry…');
+        await loadAndBuildStates();
+
+        setLoader('Step 2/3 · Fetching live Supabase district metrics…');
+        const payload = await fetchObservatory();
+        enrichDistricts(payload);
+        markUnavailableStates();
+        buildScatterAxes();
+        buildPoints();
+        setPalette(app.colorblind);
+
+        setLoader('Step 3/3 · Building the 3D spatial observatory…');
+        applyFilters();
+        updateMapFade(1);
+        refreshPointPositions();
+
+        const generated = payload.meta && payload.meta.generated_at
+          ? new Date(payload.meta.generated_at)
+          : new Date();
+        syncTime.textContent = generated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        window.__OBSERVATORY__ = {
+          get ready() { return app.ready; },
+          get snapshot() {
+            return {
+              ready: app.ready,
+              mode: app.mode,
+              modeProgress: app.modeProgress,
+              active: app.active.length,
+              total: app.districts.length,
+              topRoi: app.topRoiIdx,
+              cameraDistance: camera.position.distanceTo(controls.target),
+              zoomSpeed: controls.zoomSpeed,
+              colorMode: app.colorMode,
+              heightMode: app.heightMode,
+              colorblind: app.colorblind,
+              lodNational: app.lodNational,
+              compare: app.compareIds.length,
+              filters: { ...app.filters }
+            };
+          },
+          setMode,
+          applyFilters,
+          flyToDistrict: idx => selectDistrict(idx, true),
+          getDistrict: idx => {
+            const d = app.districts[idx];
+            if (!d) return null;
+            return {
+              idx: d.idx, name: d.district_name, state: d.state,
+              spend: d.spend, share: d.share, prof: d.prof,
+              active: d.active, quartile: d.quartile, roiRank: d.roiRank, roi: d.roi,
+              spendPct: d.spendPct, profPct: d.profPct, roiPct: d.roiPct
+            };
+          },
+          getActiveCount: () => app.active.length,
+          getTopRoi: () => app.topRoiIdx >= 0 ? app.districts[app.topRoiIdx].district_name : null
+        };
+
+        requestAnimationFrame(animate);
+      } catch (error) {
+        showError(error);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
