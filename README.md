@@ -191,6 +191,6 @@ GROUP BY 1 ORDER BY 1;
 
 ## 👥 Contributors
 
-- **Reuel Belizaire** — ETL Pipeline, 3NF Database Schema, Core ROI, and Window Function Queries (`queries_roi.sql`)
+- **Reuel Belizaire** — ETL Pipeline, Core ROI, and Window Function Queries (`queries_roi.sql`)
 - **Emily Gerdin** — Regional & District Efficiency Queries (`queries_regional.sql`)
 - **Cyncier Harrison** — Subject Splits & Rankings Queries (`queries_subjects.sql`)
