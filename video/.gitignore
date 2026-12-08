@@ -1,0 +1,20 @@
+# Build output
+out/
+
+# Dependencies
+node_modules/
+
+# Captures and audio you drop in — keep the repo light
+public/*.mp4
+public/*.mov
+public/*.webm
+public/*.mp3
+public/*.wav
+public/audio/
+audio/vo/
+audio/_work/
+audio/_work_t/
+audio/polish_work/
+
+# Remotion's Chrome Headless Shell
+node_modules/.remotion/

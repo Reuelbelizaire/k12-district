@@ -112,4 +112,8 @@ SELECT
 
 FROM ranked_districts
 
-ORDER BY state_fips, subject, performance_quartile;
+-- Pair each district's two subjects back-to-back so the drawer reads as a
+-- Math-vs-ELA comparison (ELA sorts before Mathematics). Ordering by
+-- state_fips first flooded the first page with a single state and a single
+-- subject, which hid the whole point of the table.
+ORDER BY district_name, subject;

@@ -3955,12 +3955,22 @@
     /* Subject drawer                                                     */
     /* ================================================================== */
 
+    /* FIPS code of the currently focused state, or '' for the national view. */
+    function currentSubjectScope() {
+      const abbr = app.filters && app.filters.state;
+      if (!abbr || abbr === 'ALL') return '';
+      for (const fips of Object.keys(FIPS_TO_ABBR)) {
+        if (FIPS_TO_ABBR[fips] === abbr) return fips;
+      }
+      return '';
+    }
+
     function openSubjects() {
       closeRoi();
       closeTable();
       subjectsDrawer.classList.add('open');
       drawerBackdrop.classList.add('open');
-      if (app.subjectsLoaded) return;
+      if (app.subjectsLoaded && app.subjectsScope === currentSubjectScope()) return;
       loadSubjects();
     }
 
@@ -3971,13 +3981,16 @@
 
     async function loadSubjects() {
       subjectsBody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted)">Loading queries_subjects.sql…</td></tr>';
+      const scope = currentSubjectScope();
       try {
-        const response = await fetch('/api/subjects?limit=120', { cache: 'no-store' });
+        const url = '/api/subjects?limit=120' + (scope ? '&state=' + scope : '');
+        const response = await fetch(url, { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const payload = await response.json();
         const rows = Array.isArray(payload.rows) ? payload.rows : [];
         app.subjectsLoaded = true;
-        subjectsMeta.textContent = `${rows.length} rows · queries_subjects.sql · live`;
+        app.subjectsScope = scope;
+        subjectsMeta.textContent = `${rows.length} rows · queries_subjects.sql · live${scope ? ' · ' + (FIPS_TO_ABBR[scope] || scope) : ''}`;
 
         if (!rows.length) {
           subjectsBody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted)">No subject rows returned.</td></tr>';

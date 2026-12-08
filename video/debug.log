@@ -1,0 +1,228 @@
+[1208/095232.946:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Network: Access is denied. (0x5)
+[1208/095232.947:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Code Cache\js
+[1208/095232.947:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Code Cache\wasm
+[1208/095232.948:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Code Cache\wasm
+[1208/095232.948:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Code Cache\js
+[1208/095232.948:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Code Cache\wasm
+[1208/095232.948:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Code Cache\js
+[1208/095232.948:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095232.948:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095232.948:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095232.948:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095233.019:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\DevToolsActivePort: Access is denied. (0x5)
+[1208/095233.021:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095233.023:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095233.023:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095233.023:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095233.023:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095233.024:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095233.024:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095233.024:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095233.025:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095233.025:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095233.044:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095235.964:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095238.996:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095242.012:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095245.042:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Z3iOWK\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095249.110:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Network: Access is denied. (0x5)
+[1208/095249.111:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Code Cache\wasm
+[1208/095249.111:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Code Cache\js
+[1208/095249.112:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Code Cache\wasm
+[1208/095249.112:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Code Cache\wasm
+[1208/095249.112:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Code Cache\js
+[1208/095249.112:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095249.112:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Code Cache\js
+[1208/095249.112:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095249.112:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095249.112:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095249.135:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\DevToolsActivePort: Access is denied. (0x5)
+[1208/095249.136:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095249.136:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095249.136:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095249.136:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095249.136:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095249.136:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095249.136:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095249.137:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095249.137:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095249.137:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095249.146:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095252.140:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095255.166:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-Foys2O\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095259.092:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Code Cache\js
+[1208/095259.092:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Code Cache\wasm
+[1208/095259.093:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Code Cache\js
+[1208/095259.093:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Code Cache\js
+[1208/095259.093:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Code Cache\wasm
+[1208/095259.093:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Code Cache\wasm
+[1208/095259.093:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Network: Access is denied. (0x5)
+[1208/095259.093:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095259.093:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095259.094:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095259.094:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095259.111:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\DevToolsActivePort: Access is denied. (0x5)
+[1208/095259.113:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095259.113:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095259.113:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095259.113:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095259.114:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095259.114:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095259.114:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095259.114:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095259.114:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095259.114:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095259.120:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095302.113:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095305.132:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-luEfkH\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095309.523:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Code Cache\wasm
+[1208/095309.523:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Code Cache\js
+[1208/095309.525:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Network: Access is denied. (0x5)
+[1208/095309.525:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Code Cache\wasm
+[1208/095309.525:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Code Cache\wasm
+[1208/095309.526:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095309.526:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Code Cache\js
+[1208/095309.526:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095309.526:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Code Cache\js
+[1208/095309.526:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095309.526:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095309.545:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\DevToolsActivePort: Access is denied. (0x5)
+[1208/095309.546:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095309.547:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095309.547:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095309.547:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095309.547:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095309.547:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095309.547:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095309.548:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095309.548:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095309.548:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095309.554:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095312.564:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095315.575:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-AtBgEP\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095319.229:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Code Cache\js
+[1208/095319.229:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Code Cache\wasm
+[1208/095319.230:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Code Cache\js
+[1208/095319.230:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Code Cache\wasm
+[1208/095319.230:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Code Cache\js
+[1208/095319.230:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Code Cache\wasm
+[1208/095319.230:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Network: Access is denied. (0x5)
+[1208/095319.230:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095319.230:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095319.230:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095319.230:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095319.249:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\DevToolsActivePort: Access is denied. (0x5)
+[1208/095319.252:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095319.253:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095319.253:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095319.253:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095319.253:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095319.253:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095319.254:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095319.254:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095319.254:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095319.254:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095319.261:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095322.265:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095325.302:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-ZSfw5H\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095408.647:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Code Cache\js
+[1208/095408.647:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Code Cache\wasm
+[1208/095408.648:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Network: Access is denied. (0x5)
+[1208/095408.648:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Code Cache\wasm
+[1208/095408.648:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Code Cache\wasm
+[1208/095408.649:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095408.649:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095408.649:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Code Cache\js
+[1208/095408.649:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Code Cache\js
+[1208/095408.649:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095408.650:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095408.702:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\DevToolsActivePort: Access is denied. (0x5)
+[1208/095408.704:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095408.705:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095408.705:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095408.705:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095408.705:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095408.705:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095408.706:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095408.706:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095408.706:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095408.706:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095408.719:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095411.668:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095414.687:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-cTlmUA\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095418.819:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Code Cache\js
+[1208/095418.819:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Code Cache\wasm
+[1208/095418.820:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Network: Access is denied. (0x5)
+[1208/095418.820:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Code Cache\js
+[1208/095418.820:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Code Cache\js
+[1208/095418.820:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Code Cache\wasm
+[1208/095418.820:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Code Cache\wasm
+[1208/095418.820:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095418.820:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095418.820:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095418.820:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095418.837:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\DevToolsActivePort: Access is denied. (0x5)
+[1208/095418.840:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095418.844:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095418.844:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095418.844:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095418.845:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095418.845:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095418.845:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095418.845:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095418.845:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095418.845:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095418.855:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095421.842:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095424.869:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-v0PjSY\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095428.827:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Code Cache\js
+[1208/095428.827:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Code Cache\wasm
+[1208/095428.828:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Code Cache\js
+[1208/095428.828:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Network: Access is denied. (0x5)
+[1208/095428.828:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Code Cache\js
+[1208/095428.828:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Code Cache\wasm
+[1208/095428.828:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Code Cache\wasm
+[1208/095428.828:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095428.828:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095428.828:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095428.828:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095428.849:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\DevToolsActivePort: Access is denied. (0x5)
+[1208/095428.852:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095428.853:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095428.853:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095428.853:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095428.854:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095428.854:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095428.854:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095428.854:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095428.854:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095428.854:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095428.859:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095431.853:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095434.887:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-UTiz2Z\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095453.971:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Code Cache\wasm
+[1208/095453.971:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Code Cache\js
+[1208/095453.972:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Code Cache\wasm
+[1208/095453.972:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Code Cache\wasm
+[1208/095453.972:ERROR:content\browser\network_sandbox.cc:518] Failed to create network context data directory C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Network: Access is denied. (0x5)
+[1208/095453.972:ERROR:net\disk_cache\simple\simple_backend_impl.cc:82] Failed to create directory: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Code Cache\js
+[1208/095453.972:ERROR:net\disk_cache\simple\simple_backend_impl.cc:752] Simple Cache Backend: wrong file structure on disk: 1 path: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Code Cache\js
+[1208/095453.972:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095453.972:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095453.972:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095453.972:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095453.994:ERROR:content\browser\devtools\devtools_http_handler.cc:316] Error writing DevTools active port to file C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\DevToolsActivePort: Access is denied. (0x5)
+[1208/095453.996:ERROR:content\browser\network_sandbox_grant_result_helper.cc:108] Encountered error while migrating network context data or granting sandbox access for C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\Network. Result: 2: The operation completed successfully. (0x0)
+[1208/095453.997:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095453.997:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095453.998:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095453.998:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095453.998:ERROR:net\disk_cache\cache_util_win.cc:25] Unable to move the cache: The system cannot find the path specified. (0x3)
+[1208/095453.998:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095453.998:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095453.998:ERROR:net\disk_cache\disk_cache.cc:293] Unable to create cache
+[1208/095453.998:ERROR:gpu\ipc\host\gpu_disk_cache.cc:804] Gpu Cache Creation failed: -2
+[1208/095454.006:WARNING:content\browser\btm\btm_database.cc:129] Failed to initialize the BTM SQLite database.
+[1208/095456.997:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\PersistentOriginTrials: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\PersistentOriginTrials/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095500.013:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)
+[1208/095503.037:WARNING:components\leveldb_proto\internal\leveldb_database.cc:102] Unable to open C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\shared_proto_db\metadata: IO error: C:\Users\pbcsc\AppData\Local\Temp\puppeteer_dev_chrome_profile-gbZid3\Default\shared_proto_db\metadata/LOCK: File not found. (ChromeMethodBFE: 15::LockFile::4)

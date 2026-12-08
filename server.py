@@ -786,9 +786,21 @@ def get_observatory_data(
 
 
 @app.get("/api/subjects")
-def get_subject_splits(limit: int = Query(100, ge=10, le=500)):
-    """Run the last statement in ``queries_subjects.sql`` for the drawer."""
-    cached = _subject_cache.get(limit)
+def get_subject_splits(
+    limit: int = Query(100, ge=10, le=500),
+    state: str | None = Query(
+        None,
+        max_length=2,
+        description="Optional 2-digit state FIPS that scopes the table to the focused state.",
+    ),
+):
+    """Run the last statement in ``queries_subjects.sql`` for the drawer.
+
+    When ``state`` is supplied the rows are narrowed to that state so the drawer
+    matches the map's focus state instead of listing every state at once.
+    """
+    cache_key = (limit, (state or "").strip())
+    cached = _subject_cache.get(cache_key)
     if cached is not None:
         _, body = cached
         return Response(
@@ -802,7 +814,7 @@ def get_subject_splits(limit: int = Query(100, ge=10, le=500)):
 
     if not SUBJECTS_SQL_PATH.exists():
         body = _encode_payload({"rows": [], "meta": {"error": "SQL file missing"}})
-        _subject_cache.set(limit, body)
+        _subject_cache.set(cache_key, body)
         return Response(content=body, media_type="application/json")
 
     try:
@@ -812,12 +824,16 @@ def get_subject_splits(limit: int = Query(100, ge=10, le=500)):
             return {"rows": []}
 
         df = run_query(statements[-1])
+        if df is not None and not df.empty and cache_key[1]:
+            fips = cache_key[1].zfill(2)
+            df = df[df["state_fips"].astype(str).str.zfill(2) == fips]
         rows = df_to_clean_records(df.head(limit)) if df is not None and not df.empty else []
         body = _encode_payload(
             {
                 "rows": rows,
                 "meta": {
                     "limit": int(limit),
+                    "state": cache_key[1] or None,
                     "returned": len(rows),
                     "source": "queries_subjects.sql",
                 },
@@ -830,7 +846,7 @@ def get_subject_splits(limit: int = Query(100, ge=10, le=500)):
             content={"error": f"{type(exc).__name__}: {exc}"},
         )
 
-    _subject_cache.set(limit, body)
+    _subject_cache.set(cache_key, body)
     return Response(
         content=body,
         media_type="application/json",

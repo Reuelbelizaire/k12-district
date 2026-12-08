@@ -14,3 +14,10 @@ __pycache__/
 .school/
 .env
 __pycache__/
+
+# Remotion video project
+video/node_modules/
+video/out/
+video/public/*.mp4
+.npm-cache/
+.render-tmp/

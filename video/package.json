@@ -1,0 +1,26 @@
+{
+  "name": "k12-observatory-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "60s Remotion sizzle video for the K-12 3D Spatial Education Observatory",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts K12Observatory out/k12-observatory.mp4",
+    "still": "remotion still src/index.ts K12Observatory out/still.png --frame=90",
+    "typecheck": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}
